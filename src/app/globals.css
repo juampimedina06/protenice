@@ -1,0 +1,274 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #0A1626;
+  color: #EEF3FA;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+a {
+  color: #FFB51F;
+}
+
+a:hover {
+  color: #FFD37A;
+}
+
+.piso {
+  background: url(/imagenes/bloque-hielo.png) 0 0 / 64px 64px repeat-x;
+  image-rendering: pixelated;
+}
+
+.roto {
+  -webkit-mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0 128px,
+    transparent 128px 256px,
+    #000 256px 320px,
+    transparent 320px 576px,
+    #000 576px 768px,
+    transparent 768px 832px
+  );
+  mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0 128px,
+    transparent 128px 256px,
+    #000 256px 320px,
+    transparent 320px 576px,
+    #000 576px 768px,
+    transparent 768px 832px
+  );
+}
+
+.h {
+  background: url(/imagenes/bloque-hielo.png) 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
+i {
+  display: block;
+}
+
+.v {
+  background: #0C1626;
+  box-shadow: inset 0 0 0 1px #14233A;
+}
+
+.b {
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+}
+
+.b:hover {
+  filter: brightness(1.22);
+}
+
+.b:active {
+  transform: translateY(2px);
+  filter: brightness(1.5);
+}
+
+.b:disabled {
+  filter: none;
+  transform: none;
+  cursor: default;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #FFFFFF;
+  outline-offset: 3px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  border-color: #0A1F3A !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mv {
+    transition: left 0.12s linear, top 0.12s linear;
+  }
+
+  .fl {
+    animation: fl 3.2s ease-in-out infinite;
+  }
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: min(100vh, 900px);
+}
+
+.cuerpo {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+  box-sizing: border-box;
+  display: flex;
+  gap: 36px;
+  align-items: flex-start;
+}
+
+.centro {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.lado {
+  flex: 0 0 366px;
+  position: sticky;
+  top: 24px;
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
+}
+
+.foto {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+
+.barra {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .cuerpo {
+    padding: 22px 16px 32px;
+  }
+
+  .lado {
+    display: none;
+  }
+
+  .lado.ver {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    position: static;
+  }
+
+  .centro.tapado {
+    display: none;
+  }
+
+  .foto {
+    flex: 1 1 100%;
+  }
+
+  .barra {
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    padding: 12px 16px 16px;
+    background: #0A1626;
+    border-top: 2px solid #1B2435;
+  }
+}
+
+.f-hielo {
+  background: linear-gradient(180deg, #D9F3FF, #9AD8F8);
+  box-shadow: inset 0 3px 0 #F4FCFF, 0 6px 0 #4E9FCB;
+}
+
+.f-ambar {
+  background: linear-gradient(180deg, #FFDB85, #FFB92E);
+  box-shadow: inset 0 3px 0 #FFF1C9, 0 6px 0 #B8720C;
+}
+
+.f-choco {
+  background: linear-gradient(180deg, #E3B78D, #CB9464);
+  box-shadow: inset 0 3px 0 #F3D7BB, 0 6px 0 #7A4B28;
+}
+
+.f-cookies {
+  background: linear-gradient(180deg, #FFF6E0, #F3DDB0);
+  box-shadow: inset 0 3px 0 #FFFFFF, 0 6px 0 #B99A62;
+}
+
+.f-frutilla {
+  background: linear-gradient(180deg, #FFD3DF, #FFA9C0);
+  box-shadow: inset 0 3px 0 #FFEBF0, 0 6px 0 #B9546F;
+}
+
+.f-escena {
+  background: linear-gradient(90deg, rgba(240, 250, 255, 0) 40%, rgba(240, 250, 255, 0.9) 54%),
+    #E4F4FD url(/imagenes/fondo-nevado.png) 50% 100% / auto 100%;
+  image-rendering: pixelated;
+  box-shadow: inset 0 3px 0 #FFFFFF, 0 6px 0 #4E9FCB;
+}
+
+.f-escenag {
+  background: #E4F4FD url(/imagenes/fondo-nevado.png) 50% 0 / auto 350px repeat-x;
+  image-rendering: pixelated;
+  box-shadow: inset 0 3px 0 #FFFFFF, 0 6px 0 #4E9FCB;
+}
+
+.f-escena img,
+.f-escenag img {
+  image-rendering: auto;
+}
+
+.op[aria-pressed="true"] {
+  background: #FFC64A !important;
+}
+
+.duo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  max-width: 480px;
+}
+
+.duo img {
+  display: block;
+  height: auto;
+  min-width: 0;
+}
+
+@keyframes fl {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl {
+    animation: none;
+  }
+
+  .b {
+    transition: none;
+  }
+
+  .mv {
+    transition: none;
+  }
+}
