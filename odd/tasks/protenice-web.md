@@ -48,5 +48,6 @@ Build the PROTENICE frontend web page ONLY (no backend system, no database, no a
 
 ## Progress & Verification Evidence
 
+- Work-unit commit `9d31fd1` (`feat(web): build protenice storefront, minigame, and whatsapp order flow`) recorded on `feat/protenice-web`.
 - Rollback boundary: `feat/protenice-web` commits above `main` (`9d1d5d3`) isolate the entire Next.js frontend page (`src/`, `public/imagenes/`, `tests/`, `package.json`, `tsconfig.json`, `next.config.ts`, `README.md`) without touching original reference files (`INSTRUCCIONES.md`, `capturas/`, `diseno/`, `imagenes/`).
 - Local server running at `http://localhost:3000` for user review prior to any publication.
