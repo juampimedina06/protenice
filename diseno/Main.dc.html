@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>PROTENICE, helado proteico en Córdoba</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Jersey+10&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0;background:#0A1626}
+a{color:#FFB51F}a:hover{color:#FFD37A}
+.piso{background:url(../imagenes/bloque-hielo.png) 0 0/64px 64px repeat-x;image-rendering:pixelated}
+.roto{-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 128px,transparent 128px 256px,#000 256px 320px,transparent 320px 576px,#000 576px 768px,transparent 768px 832px);mask-image:repeating-linear-gradient(90deg,#000 0 128px,transparent 128px 256px,#000 256px 320px,transparent 320px 576px,#000 576px 768px,transparent 768px 832px)}
+.h{background:url(../imagenes/bloque-hielo.png) 0 0/100% 100%;image-rendering:pixelated}
+i{display:block}
+.v{background:#0C1626;box-shadow:inset 0 0 0 1px #14233A}
+.b{transition:transform .08s,box-shadow .08s,filter .15s}
+.b:hover{filter:brightness(1.22)}.b:active{transform:translateY(2px);filter:brightness(1.5)}.b:disabled{filter:none;transform:none;cursor:default}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){.mv{transition:left .12s linear,top .12s linear}.fl{animation:fl 3.2s ease-in-out infinite}}
+.app{display:flex;flex-direction:column;min-height:min(100vh,900px)}
+.cuerpo{flex:1 1 auto;width:100%;max-width:1280px;margin:0 auto;padding:32px 24px 56px;box-sizing:border-box;display:flex;gap:36px;align-items:flex-start}
+.centro{flex:1 1 0;min-width:0}.lado{flex:0 0 366px;position:sticky;top:24px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px}
+.foto{flex:1 1 220px;display:flex;align-items:flex-end;justify-content:center;min-width:0}
+.barra{display:none}
+button:disabled{cursor:default}
+@media (max-width:860px){.cuerpo{padding:22px 16px 32px}.lado{display:none}.lado.ver{display:block;flex:1 1 0;min-width:0;position:static}.centro.tapado{display:none}.foto{flex:1 1 100%}.barra{display:block;position:sticky;bottom:0;padding:12px 16px 16px;background:#0A1626;border-top:2px solid #1B2435}}
+.f-hielo{background:linear-gradient(180deg,#D9F3FF,#9AD8F8);box-shadow:inset 0 3px 0 #F4FCFF,0 6px 0 #4E9FCB}
+.f-ambar{background:linear-gradient(180deg,#FFDB85,#FFB92E);box-shadow:inset 0 3px 0 #FFF1C9,0 6px 0 #B8720C}
+.f-choco{background:linear-gradient(180deg,#E3B78D,#CB9464);box-shadow:inset 0 3px 0 #F3D7BB,0 6px 0 #7A4B28}
+.f-cookies{background:linear-gradient(180deg,#FFF6E0,#F3DDB0);box-shadow:inset 0 3px 0 #FFFFFF,0 6px 0 #B99A62}
+.f-frutilla{background:linear-gradient(180deg,#FFD3DF,#FFA9C0);box-shadow:inset 0 3px 0 #FFEBF0,0 6px 0 #B9546F}
+.f-escena{background:linear-gradient(90deg,rgba(240,250,255,0) 40%,rgba(240,250,255,0.9) 54%),#E4F4FD url(../imagenes/fondo-nevado.png) 50% 100%/auto 100%;image-rendering:pixelated;box-shadow:inset 0 3px 0 #FFFFFF,0 6px 0 #4E9FCB}
+.f-escenag{background:#E4F4FD url(../imagenes/fondo-nevado.png) 50% 0/auto 350px repeat-x;image-rendering:pixelated;box-shadow:inset 0 3px 0 #FFFFFF,0 6px 0 #4E9FCB}
+.f-escena img,.f-escenag img{image-rendering:auto}
+.op[aria-pressed="true"]{background:#FFC64A!important}
+.duo{display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:480px}.duo img{display:block;height:auto;min-width:0}
+@keyframes fl{50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}.b{transition:none}}
+</style>
+</helmet>
+<div style="background: #0A1626; color: #EEF3FA; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+
+<sc-if value="{{enInicio}}" hint-placeholder-val="{{true}}">
+<div>
+<header style="max-width: 1280px; margin: 0 auto; padding: 20px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px">
+<a href="#inicio" aria-label="PROTENICE, inicio" style="display: block; line-height: 0"><img src="../imagenes/logo-letras.png" alt="PROTENICE" style="width: 190px; height: 48px"></a>
+<nav aria-label="Principal" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; font-weight: 500; font-size: 16px">
+<a href="#sabores" style="color: #EEF3FA; text-decoration: none; padding: 10px 0">Sabores</a>
+<a href="#combos" style="color: #EEF3FA; text-decoration: none; padding: 10px 0">Combos</a>
+<a href="#votar" style="color: #EEF3FA; text-decoration: none; padding: 10px 0">Votar</a>
+<a href="#juego" style="color: #EEF3FA; text-decoration: none; padding: 10px 0">Jugar</a>
+<button type="button" class="b" onClick="{{abrir}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55); min-height: 46px; padding: 10px 18px; font-size: 16px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z" fill="currentColor"></path></svg><span>Mi pedido ({{cantidad}})</span></button>
+</nav>
+</header>
+
+<main>
+<section id="inicio" style="position: relative; overflow: hidden">
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0"><defs><pattern id="nieve" width="220" height="180" patternUnits="userSpaceOnUse"><path d="M18 22h6v6h-6zM96 70h4v4h-4zM170 34h8v8h-8zM52 128h8v8h-8zM138 150h4v4h-4zM204 104h6v6h-6z" fill="#6FD6FF" opacity="0.18"></path></pattern></defs><rect width="100%" height="100%" fill="url(#nieve)"></rect></svg>
+<div style="position: relative; max-width: 1280px; margin: 0 auto; padding: 26px 24px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 30px">
+<h1 style="margin: 0; font-family: 'Jersey 10', 'Space Grotesk', sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(96px, 11.6vw, 158px); line-height: 0.94; padding: 0 0 0.06em; text-align: center; color: #FFB51F; text-shadow: 0.02em 0.02em 0 #B8324F, 0.04em 0.04em 0 #B8324F, 0.06em 0.06em 0 #B8324F, 0.08em 0.08em 0 #232A5C, 0.1em 0.1em 0 #232A5C">Helado con músculo</h1>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px 32px">
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding-bottom: 44px">
+<div role="img" aria-label="30 g" style="width: min(100%, 432px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); aspect-ratio: 12 / 5"><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i></i><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i><i></i><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i></i><i class="h"></i><i class="h"></i><i class="h"></i></div>
+<p style="margin: 0; font-family: 'Jersey 10', sans-serif; font-size: clamp(36px, 3.4vw, 46px); line-height: 0.95; color: #6FD6FF">de proteína en cada pote de&nbsp;1/4&nbsp;kg</p>
+<p style="margin: 0; font-size: 19px; max-width: 40ch; color: #C9D8E8">Helado proteico artesanal, hecho en Córdoba con whey y leche. Lo retirás en la puerta o te lo llevamos.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<button type="button" class="b" onClick="{{abrir}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M4 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM4 9h1v1h-1z" fill="currentColor"></path></svg>Elegir mi helado</button>
+<a href="#juego" class="b" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #2B7FA8, inset 0 0 12px -3px rgba(111,214,255,0.6)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM1 8h1v1h-1zM8 8h1v1h-1z" fill="currentColor"></path></svg>Jugar un nivel</a>
+</div>
+</div>
+<div style="position: relative; flex: 1 1 560px; min-width: 0; display: flex; align-items: flex-end; justify-content: center">
+<img src="../imagenes/personaje-chocolate.png" alt="Personaje de Chocolate sacando músculo" style="width: 41%; height: auto; margin-right: -9%; aspect-ratio: 620 / 762">
+<img src="../imagenes/personaje-cookies.png" alt="Personaje de Cookies &amp; Cream" style="position: relative; width: 48%; height: auto; flex: none; aspect-ratio: 640 / 871">
+<img src="../imagenes/personaje-frutilla.png" alt="Personaje de Frutilla con los pulgares arriba" style="width: 41%; height: auto; margin-left: -9%; aspect-ratio: 620 / 724">
+<img src="../imagenes/pote-chocolate-cuarto.png" alt="Pote de telgopor con helado de Chocolate" style="position: absolute; left: 15%; bottom: 0; width: 25%; height: auto"><img src="../imagenes/pote-cookies-cuarto.png" alt="Pote de telgopor con helado de Cookies &amp; Cream" style="position: absolute; right: 14%; bottom: 0; width: 25%; height: auto">
+</div>
+</div>
+</div>
+<div aria-hidden="true" style="position: relative"><div class="piso" style="height: 64px"></div><div class="piso roto" style="height: 64px"></div></div>
+</section>
+
+<section id="sabores" style="max-width: 1280px; margin: 0 auto; padding: 72px 24px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(30px, 3.9vw, 50px); line-height: 1.04; color: #6FD6FF">Elegí tu sabor</h2>
+<div class="{{s.clase}}" style="color: #0A1F3A; border-radius: 24px; padding: clamp(22px, 3.4vw, 44px); display: flex; flex-wrap: wrap; gap: 36px; align-items: stretch">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<div style="position: relative; flex: 1 1 auto; min-height: clamp(280px, 28vw, 380px); display: flex; align-items: flex-end; justify-content: center">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 12px; transform: translateX(-50%); font-family: 'Jersey 10', sans-serif; font-size: clamp(110px, 15vw, 210px); line-height: 0.8; color: #0A4C86; opacity: 0.16; white-space: nowrap">{{s.corto}}</span>
+<div class="duo" style="position: relative"><img src="{{s.pote}}" alt="{{s.altPote}}" style="width: 62%; margin-right: -7%"><img class="fl" src="{{s.img}}" alt="{{s.alt}}" style="position: relative; width: 42%"></div>
+</div>
+<div role="group" aria-label="Sabores" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{sabores}}" as="f" hint-placeholder-count="3">
+<button type="button" class="b op" onClick="{{f.elegir}}" aria-pressed="{{f.activo}}" aria-label="{{f.nombre}}" style="min-height: 104px; border: 3px solid {{f.borde}}; background: #F4FBFF; border-radius: 16px; padding: 8px 4px; cursor: pointer; display: flex; align-items: center; justify-content: center"><img src="{{f.pote}}" alt="" style="height: 82px; width: auto; max-width: 100%; object-fit: contain"></button>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 24px; padding-bottom: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.02; color: #0A1F3A">{{s.nombre}}</h3>
+<p style="margin: 0; font-size: 18px; color: #27435F">{{s.texto}}</p>
+</div>
+<sc-if value="{{s.hay}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div role="group" aria-label="Tamaño" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button type="button" class="op" onClick="{{cuarto}}" aria-pressed="{{esCuarto}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 78px; padding: 12px 16px; border-radius: 14px; background: #F4FBFF; color: #0A1F3A; font: 500 17px/1.35 Inter, sans-serif; cursor: pointer; border: 3px solid {{bCuarto}}"><span style="font-weight: 600; font-size: 22px">1/4 kg</span><span style="font-size: 15px; color: #27435F">30 g de proteína</span></button>
+<button type="button" class="op" onClick="{{medio}}" aria-pressed="{{esMedio}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 78px; padding: 12px 16px; border-radius: 14px; background: #F4FBFF; color: #0A1F3A; font: 500 17px/1.35 Inter, sans-serif; cursor: pointer; border: 3px solid {{bMedio}}"><span style="font-weight: 600; font-size: 22px">1/2 kg</span><span style="font-size: 15px; color: #27435F">60 g de proteína</span></button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column"><span style="font-size: 15px; color: #27435F">Retiro en puerta, efectivo</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: 34px; align-self: flex-start; padding: 0 12px; border-radius: 10px; background: #FFB51F; color: #0A1F3A">{{pRetiro}}</span></div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 15px; color: #27435F">Delivery y apps</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: 36px">{{pEnvio}}</span></div>
+</div>
+<button type="button" class="b" onClick="{{agregar}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55); width: 100%"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M4 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM4 9h1v1h-1z" fill="currentColor"></path></svg>Agregar al pedido</button>
+<p role="status" style="margin: 0; min-height: 44px; font-size: 16px; color: #27435F">{{aviso}} <sc-if value="{{hayAviso}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{abrir}}" style="border: 0; background: none; padding: 10px 4px; font: 600 17px/1.3 Inter, sans-serif; color: #0A1F3A; text-decoration: underline; cursor: pointer">Ver mi pedido</button></sc-if></p>
+</div>
+</sc-if>
+<sc-if value="{{s.falta}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-family: 'Jersey 10', sans-serif; font-size: 40px; line-height: 1; color: #0A4C86">Todavía no está a la venta</p>
+</sc-if>
+</div>
+</div>
+</section>
+
+<section id="combos" style="max-width: 1280px; margin: 0 auto; padding: 96px 24px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+<div class="f-ambar" style="color: #0A1F3A; border-radius: 24px; padding: clamp(26px, 3.4vw, 42px) clamp(24px, 3.4vw, 42px) 54px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(30px, 3.9vw, 50px); line-height: 1.04"><span style="color: #0A4C86">Protenice Club.</span> 8 potes de 1/4&nbsp;kg por mes, ahorrás $7.480</h2>
+<p style="margin: 0; color: #27435F">Suscripción mensual con entrega semanal. Precio en efectivo.</p>
+</div>
+<span style="position: relative; flex: none; width: 168px; height: 128px"><img src="../imagenes/pote-chocolate-cuarto.png" alt="Pote de Chocolate" style="position: absolute; left: 0; bottom: 8px; width: 96px; height: auto"><img src="../imagenes/pote-cookies-cuarto.png" alt="Pote de Cookies &amp; Cream" style="position: absolute; right: 0; bottom: 0; width: 96px; height: auto"></span><div style="flex: 1 1 230px; display: flex; flex-direction: column; gap: 14px"><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: 48px; color: #0A1F3A">$67.400</span><button type="button" class="b" onClick="{{verClub}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1z" fill="currentColor"></path></svg>Elegir sabores</button></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 22px">
+<div class="f-hielo" style="color: #0A1F3A; border-radius: 24px; padding: 34px 34px 50px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px"><div style="flex: 1 1 210px; min-width: 0; align-self: flex-start; display: flex; flex-direction: column; gap: 14px"><h3 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(25px, 2.6vw, 34px); line-height: 1.06"><span style="color: #0A1F3A">Pack Degustación.</span> 2 potes de 1/4 kg</h3>
+<p style="margin: 0; color: #27435F">Uno de Chocolate y uno de Cookies &amp; Cream. Ahorrás $1.920.</p></div><span style="position: relative; flex: none; width: 168px; height: 128px"><img src="../imagenes/pote-chocolate-cuarto.png" alt="Pote de Chocolate" style="position: absolute; left: 0; bottom: 8px; width: 96px; height: auto"><img src="../imagenes/pote-cookies-cuarto.png" alt="Pote de Cookies &amp; Cream" style="position: absolute; right: 0; bottom: 0; width: 96px; height: auto"></span></div>
+<div style="margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px"><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: 40px">$16.800</span><button type="button" class="b" onClick="{{addDeg}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M2 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1z" fill="currentColor"></path></svg>Sumar pack</button></div>
+</div>
+<div class="f-hielo" style="color: #0A1F3A; border-radius: 24px; padding: 34px 34px 50px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px"><div style="flex: 1 1 210px; min-width: 0; align-self: flex-start; display: flex; flex-direction: column; gap: 14px"><h3 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(25px, 2.6vw, 34px); line-height: 1.06"><span style="color: #0A1F3A">Pack Semana Fit.</span> 2 potes de 1/2 kg</h3>
+<p style="margin: 0; color: #27435F">Elegís los sabores que quieras. Ahorrás $3.040.</p></div><span style="position: relative; flex: none; width: 168px; height: 128px"><img src="../imagenes/pote-chocolate-medio.png" alt="Pote de Chocolate" style="position: absolute; left: 0; bottom: 8px; width: 96px; height: auto"><img src="../imagenes/pote-cookies-medio.png" alt="Pote de Cookies &amp; Cream" style="position: absolute; right: 0; bottom: 0; width: 96px; height: auto"></span></div>
+<div style="margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px"><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: 40px">$27.200</span><button type="button" class="b" onClick="{{verSem}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M2 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1z" fill="currentColor"></path></svg>Elegir sabores</button></div>
+</div>
+</div>
+<p style="margin: 0; color: #A9B7C9">Los precios de los combos son con retiro en puerta, en efectivo.</p>
+<sc-if value="{{hayAviso}}" hint-placeholder-val="{{false}}"><p role="status" style="margin: 0; color: #A9E3FF">{{aviso}} <button type="button" onClick="{{abrir}}" style="border: 0; background: none; padding: 10px 4px; font: 600 17px/1.3 Inter, sans-serif; color: #FFB51F; text-decoration: underline; cursor: pointer">Ver mi pedido</button></p></sc-if>
+</section>
+
+<section id="votar" style="max-width: 1280px; margin: 0 auto; padding: 96px 24px 0; box-sizing: border-box">
+<div class="f-ambar" style="color: #0A1F3A; border-radius: 24px; padding: clamp(26px, 4vw, 52px) clamp(18px, 4vw, 52px) 64px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(30px, 3.9vw, 50px); line-height: 1.04"><span style="color: #0A4C86">Votá el próximo sabor.</span> ¿Cuál sumamos?</h2>
+<p style="margin: 0; font-size: 18px; color: #27435F">Elegí tu favorito. El más votado es el próximo que hacemos.</p>
+</div>
+<div role="group" aria-label="Sabores para votar" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr)); gap: 14px">
+<sc-for list="{{candidatos}}" as="k" hint-placeholder-count="4">
+<button type="button" class="b op" onClick="{{k.elegir}}" aria-pressed="{{k.activo}}" style="border: 3px solid {{k.borde}}; border-radius: 18px; background: #FFF7E2; color: #0A1F3A; cursor: pointer; padding: 18px 8px 16px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 12px">
+<img src="{{k.img}}" alt="" style="height: clamp(130px, 17vw, 220px); width: 100%; object-fit: contain">
+<span style="font-family: 'Jersey 10', sans-serif; font-size: clamp(27px, 2.7vw, 36px); line-height: 0.95; min-height: 2em; display: flex; align-items: center; text-align: center">{{k.nombre}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+<button type="button" class="b" onClick="{{votar}}" disabled="{{sinElegir}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55); color: {{fgVotar}}; box-shadow: {{shVotar}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M9 0h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1z" fill="currentColor"></path></svg>{{textoVotar}}</button>
+<p role="status" style="margin: 0; font-size: 18px; color: #27435F">{{avisoVoto}}</p>
+</div>
+</div>
+</section>
+
+<section id="juego" style="max-width: 1280px; margin: 0 auto; padding: 96px 24px 0; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 36px; align-items: center" onKeyDown="{{teclas}}">
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(30px, 3.9vw, 50px); line-height: 1.04"><span style="color: #FFB51F">Nivel 1.</span> Juntá las cerezas</h2>
+<p style="margin: 0; color: #C3D0E0; font-size: 18px">Que no te agarre la Fiaca. Congelá el camino para frenarla y rompé el hielo para pasar.</p>
+<p style="margin: 0; font-family: 'Jersey 10', sans-serif; font-size: 34px; line-height: 1; color: #FFB51F">Cerezas {{juntadas}} de {{totalF}}</p>
+<p style="margin: 0; color: #A9B7C9; font-size: 16px">En la compu usá las flechas y la barra espaciadora.</p>
+</div>
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<div class="f-hielo" style="color: #0A1F3A; border-radius: 24px; padding: clamp(14px, 2vw, 26px)">
+<div style="position: relative; width: 100%; aspect-ratio: 11 / 9; border-radius: 8px; overflow: hidden">
+<div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(0, 1fr))">
+<sc-for list="{{celdas}}" as="c" hint-placeholder-count="99"><div class="{{c}}"></div></sc-for>
+</div>
+<sc-for list="{{frutas}}" as="u" hint-placeholder-count="6"><img src="../imagenes/juego-cereza.png" alt="" style="position: absolute; left: {{u.x}}; top: {{u.y}}; width: 9.09%; height: 11.11%; box-sizing: border-box; padding: 1%; object-fit: contain"></sc-for>
+<sc-for list="{{malos}}" as="m" hint-placeholder-count="2"><svg class="mv" aria-hidden="true" viewBox="0 0 12 12" shape-rendering="crispEdges" style="position: absolute; left: {{m.x}}; top: {{m.y}}; width: 9.09%; height: 11.11%"><path d="M3 1h6v1h1v1h1v7h-1v1H2v-1H1V3h1V2h1z" fill="#6B5BB5"></path><path d="M3 2h6v1H3zM2 3h1v3H2z" fill="#9C8DE6"></path><path d="M3 5h2v1H3zM7 5h2v1H7z" fill="#15102B"></path><path d="M4 8h4v1H4z" fill="#15102B"></path></svg></sc-for>
+<img class="mv" src="{{s.img}}" alt="Tu personaje" style="position: absolute; left: {{jx}}; top: {{jy}}; width: 9.09%; height: 11.11%; object-fit: contain">
+<sc-if value="{{tapa}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; inset: 0; background: rgba(4, 8, 16, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 16px">
+<p role="status" style="margin: 0; font-family: 'Jersey 10', sans-serif; font-size: clamp(34px, 5vw, 64px); line-height: 0.95; color: #FFB51F">{{cartel}}</p>
+<button type="button" class="b" onClick="{{jugar}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM1 8h1v1h-1zM8 8h1v1h-1z" fill="currentColor"></path></svg>{{botonJuego}}</button>
+</div>
+</sc-if>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; justify-content: center">
+<div role="group" aria-label="Mover" style="display: grid; grid-template-columns: repeat(3, 56px); gap: 6px">
+<button type="button" aria-label="Arriba" onClick="{{arr}}" style="width: 56px; height: 50px; border: 2px solid #3FA9D8; border-radius: 10px; background: #020A12; box-shadow: inset 0 0 14px 0 rgba(111,214,255,0.7); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; grid-column: 2"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d="M11 4 19 17H3Z" fill="#DDF2FF"></path></svg></button>
+<button type="button" aria-label="Izquierda" onClick="{{izq}}" style="width: 56px; height: 50px; border: 2px solid #3FA9D8; border-radius: 10px; background: #020A12; box-shadow: inset 0 0 14px 0 rgba(111,214,255,0.7); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; grid-column: 1"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d="M4 11 17 3V19Z" fill="#DDF2FF"></path></svg></button>
+<button type="button" aria-label="Abajo" onClick="{{aba}}" style="width: 56px; height: 50px; border: 2px solid #3FA9D8; border-radius: 10px; background: #020A12; box-shadow: inset 0 0 14px 0 rgba(111,214,255,0.7); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; grid-column: 2"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d="M11 18 3 5H19Z" fill="#DDF2FF"></path></svg></button>
+<button type="button" aria-label="Derecha" onClick="{{der}}" style="width: 56px; height: 50px; border: 2px solid #3FA9D8; border-radius: 10px; background: #020A12; box-shadow: inset 0 0 14px 0 rgba(111,214,255,0.7); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; grid-column: 3"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d="M18 11 5 19V3Z" fill="#DDF2FF"></path></svg></button>
+</div>
+<button type="button" class="b" ref="{{refHielo}}" onClick="{{congelar}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M4 0h1v1h-1zM1 1h1v1h-1zM4 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM4 8h1v1h-1z" fill="currentColor"></path></svg>Congelar o romper</button>
+</div>
+</div>
+</section>
+<div aria-hidden="true" style="padding-top: 96px"><div class="piso" style="height: 64px"></div><div class="piso roto" style="height: 64px"></div></div>
+
+<section style="max-width: 1280px; margin: 0 auto; padding: 64px 24px 88px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 40px 64px">
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(30px, 3.9vw, 50px); line-height: 1.04; color: #6FD6FF">Qué tiene adentro</h2>
+<p style="margin: 0; font-size: 18px; color: #C3D0E0">Best Whey y leche. Cada scoop de 35 g aporta 24 g de proteína y 132 kcal, con creatina, taurina, enzimas digestivas y BCAA.</p>
+<p style="margin: 0; font-size: 18px; color: #C3D0E0">El pote de 1/4 kg tiene 290 kcal. Contiene leche. Cookies &amp; Cream contiene gluten.</p>
+</div>
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(30px, 3.9vw, 50px); line-height: 1.04; color: #6FD6FF">Cómo lo recibís</h2>
+<p style="margin: 0; font-size: 18px; color: #C3D0E0"><strong style="color: #FFB51F; font-weight: 600">Retiro en puerta.</strong> Coordinamos el horario y lo pasás a buscar. Es el precio más bajo, en efectivo.</p>
+<p style="margin: 0; font-size: 18px; color: #C3D0E0"><strong style="color: #FFB51F; font-weight: 600">Delivery.</strong> Te lo llevamos dentro de Córdoba Capital, al precio de delivery y apps.</p>
+</div>
+</section>
+
+</main>
+
+<footer style="border-top: 2px solid #1B2435">
+<div style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 36px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; color: #A9B7C9">
+<img src="../imagenes/logo-letras.png" alt="PROTENICE" style="width: 150px; height: 38px">
+<span>Helado proteico artesanal, Córdoba Capital</span>
+<a href="https://www.instagram.com/protenice/" target="_blank" rel="noopener" style="padding: 10px 0">@protenice</a>
+</div>
+</footer>
+</div>
+</sc-if>
+<sc-if value="{{enTienda}}" hint-placeholder-val="{{false}}">
+<div class="app">
+<header style="border-bottom: 2px solid #1B2435">
+<div style="max-width: 1280px; margin: 0 auto; padding: 14px 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<button type="button" class="b" onClick="{{atras}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #2B7FA8, inset 0 0 12px -3px rgba(111,214,255,0.6); min-height: 46px; padding: 10px 16px; font-size: 16px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M6 0h2v3H6zM4 2h3v3H4zM2 4h3v2H2zM4 5h3v3H4zM6 7h2v3H6z" fill="currentColor"></path></svg>{{textoAtras}}</button>
+<img src="../imagenes/logo-letras.png" alt="PROTENICE" style="width: 142px; height: 36px">
+</div>
+</header>
+<main class="cuerpo">
+<div class="{{claseCentro}}">
+
+<sc-if value="{{verMenu}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(30px, 3.9vw, 50px); line-height: 1.04; color: #6FD6FF">Armá tu pedido</h1>
+<div role="group" aria-label="Forma de entrega" style="flex: 0 1 380px; min-width: min(100%, 300px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 16px; background: #16304F">
+<button type="button" class="b" onClick="{{retiro}}" aria-pressed="{{esRetiro}}" style="min-height: 46px; border: 0; border-radius: 12px; font: 600 17px/1.2 Inter, sans-serif; cursor: pointer; background: {{fRetiro}}; color: {{cRetiro}}">Retiro</button>
+<button type="button" class="b" onClick="{{envio}}" aria-pressed="{{esEnvio}}" style="min-height: 46px; border: 0; border-radius: 12px; font: 600 17px/1.2 Inter, sans-serif; cursor: pointer; background: {{fEnvio}}; color: {{cEnvio}}">Delivery</button>
+</div>
+</div>
+<p role="status" style="margin: -10px 0 0; color: #C9D8E8">{{textoModo}}</p>
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(25px, 2.6vw, 34px); line-height: 1.06">Helados</h2>
+<div class="lista">
+<sc-for list="{{helados}}" as="p" hint-placeholder-count="3">
+<button type="button" class="b {{p.clase}}" onClick="{{p.abrir}}" disabled="{{p.falta}}" style="width: 100%; border: 0; text-align: left; cursor: pointer; color: #0A1F3A; font: 400 17px/1.35 Inter, sans-serif; border-radius: 20px; padding: 14px 16px 14px 14px; display: flex; align-items: center; gap: 14px">
+<span style="position: relative; flex: none; width: 152px; height: 128px; opacity: {{p.op}}"><img src="{{p.pote}}" alt="" style="position: absolute; left: 0; bottom: 0; width: 112px; height: auto"><img src="{{p.img}}" alt="" style="position: absolute; right: 0; bottom: 0; width: 66px; height: auto"></span>
+<span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: 23px">{{p.nombre}}</span><span style="font-size: 16px; line-height: 1.4; color: #27435F">{{p.texto}}</span><span style="align-self: flex-start; margin-top: 3px; padding: 3px 10px; border-radius: 8px; background: {{p.fp}}; font-weight: 600; font-size: 17px; color: #0A1F3A">{{p.precio}}</span></span>
+</button>
+</sc-for>
+</div>
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(25px, 2.6vw, 34px); line-height: 1.06; padding-top: 8px">Combos</h2>
+<div class="lista">
+<sc-for list="{{combos}}" as="p" hint-placeholder-count="3">
+<button type="button" class="b {{p.clase}}" onClick="{{p.abrir}}" style="width: 100%; border: 0; text-align: left; cursor: pointer; color: #0A1F3A; font: 400 17px/1.35 Inter, sans-serif; border-radius: 20px; padding: 14px 16px 14px 14px; display: flex; align-items: center; gap: 14px">
+<span style="position: relative; flex: none; width: 152px; height: 128px"><img src="{{p.p1}}" alt="" style="position: absolute; left: 0; bottom: 8px; width: 86px; height: auto"><img src="{{p.p2}}" alt="" style="position: absolute; right: 0; bottom: 0; width: 86px; height: auto"></span>
+<span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: 23px">{{p.nombre}}</span><span style="font-size: 16px; line-height: 1.4; color: #27435F">{{p.texto}}</span><span style="align-self: flex-start; margin-top: 3px; padding: 3px 10px; border-radius: 8px; background: {{p.fp}}; font-weight: 600; font-size: 17px; color: #0A1F3A">{{p.precio}}</span></span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{verFicha}}" hint-placeholder-val="{{false}}">
+<div class="{{fi.clase}}" style="color: #0A1F3A; border-radius: 24px; padding: clamp(20px, 3vw, 40px) clamp(20px, 3vw, 40px) 56px; display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: center">
+<div class="foto"><div class="duo"><img src="{{fi.p1}}" alt="{{fi.altPote}}" style="width: {{fi.w1}}; margin-right: {{fi.mr}}"><img src="{{fi.p2}}" alt="{{fi.alt}}" style="position: relative; width: {{fi.w2}}"></div></div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(30px, 3.9vw, 50px); line-height: 1.04; color: #0A1F3A">{{fi.nombre}}</h1><p style="margin: 0; font-size: 18px; color: #27435F">{{fi.texto}}</p></div>
+<sc-if value="{{fi.esHelado}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-weight: 600; font-size: 18px">Tamaño</p>
+<sc-for list="{{fi.tamanos}}" as="t" hint-placeholder-count="2">
+<button type="button" class="b op" onClick="{{t.elegir}}" aria-pressed="{{t.activo}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; min-height: 70px; padding: 10px 14px 10px 18px; border-radius: 14px; background: #F4FBFF; color: #0A1F3A; font: 500 17px/1.35 Inter, sans-serif; cursor: pointer; border: 3px solid {{t.borde}}"><img src="{{t.pote}}" alt="" style="flex: none; width: {{t.w}}; height: auto"><span style="flex: 1 1 0; display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 20px">{{t.nombre}}</span><span style="font-size: 16px; color: #27435F">{{t.prote}}</span></span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: 24px">{{t.precio}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{fi.mezcla}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-weight: 600; font-size: 18px">{{fi.reparto}}</p>
+<sc-for list="{{fi.gustos}}" as="g" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; min-height: 70px; padding: 10px 14px 10px 18px; border-radius: 14px; background: #F4FBFF; color: #0A1F3A; font: 500 17px/1.35 Inter, sans-serif; cursor: pointer; border: 3px solid #7FB9D8; cursor: default"><span style="font-weight: 600; font-size: 18px">{{g.nombre}}</span><span style="display: flex; align-items: center; gap: 8px"><button type="button" class="b" aria-label="{{g.lm}}" onClick="{{g.menos}}" disabled="{{g.min}}" style="width: 44px; height: 44px; border: 2px solid #3FA9D8; border-radius: 10px; background: #020A12; box-shadow: inset 0 0 12px -1px rgba(111,214,255,0.7); color: #EEF3FA; font: 600 20px/1 Inter, sans-serif; cursor: pointer; padding: 0; opacity: {{g.om}}">−</button><span style="min-width: 24px; text-align: center; font-weight: 600; font-size: 18px">{{g.n}}</span><button type="button" class="b" aria-label="{{g.lp}}" onClick="{{g.mas}}" disabled="{{g.max}}" style="width: 44px; height: 44px; border: 2px solid #3FA9D8; border-radius: 10px; background: #020A12; box-shadow: inset 0 0 12px -1px rgba(111,214,255,0.7); color: #EEF3FA; font: 600 20px/1 Inter, sans-serif; cursor: pointer; padding: 0; opacity: {{g.ox}}">+</button></span></div>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+<div role="group" aria-label="Cantidad" style="display: flex; align-items: center; gap: 8px"><button type="button" class="b" aria-label="Uno menos" onClick="{{fi.menos}}" style="width: 44px; height: 44px; border: 2px solid #3FA9D8; border-radius: 10px; background: #020A12; box-shadow: inset 0 0 12px -1px rgba(111,214,255,0.7); color: #EEF3FA; font: 600 20px/1 Inter, sans-serif; cursor: pointer; padding: 0; height: 54px">−</button><span aria-live="polite" style="min-width: 28px; text-align: center; font-weight: 600; font-size: 20px">{{fi.n}}</span><button type="button" class="b" aria-label="Uno más" onClick="{{fi.mas}}" style="width: 44px; height: 44px; border: 2px solid #3FA9D8; border-radius: 10px; background: #020A12; box-shadow: inset 0 0 12px -1px rgba(111,214,255,0.7); color: #EEF3FA; font: 600 20px/1 Inter, sans-serif; cursor: pointer; padding: 0; height: 54px">+</button></div>
+<button type="button" class="b" onClick="{{fi.agregar}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55); flex: 1 1 190px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z" fill="currentColor"></path></svg><span>Agregar {{fi.total}}</span></button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{verDatos}}" hint-placeholder-val="{{false}}">
+<div class="f-hielo" style="color: #0A1F3A; border-radius: 24px; padding: clamp(24px, 3vw, 40px) clamp(20px, 3vw, 40px) 60px; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(30px, 3.9vw, 50px); line-height: 1.04; color: #0A4C86">Tus datos</h1>
+<div role="group" aria-label="Forma de entrega" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button type="button" class="op" onClick="{{retiro}}" aria-pressed="{{esRetiro}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 78px; padding: 12px 16px; border-radius: 14px; background: #F4FBFF; color: #0A1F3A; font: 500 17px/1.35 Inter, sans-serif; cursor: pointer; border: 3px solid {{bRetiro}}"><span style="font-weight: 600">Retiro</span><span style="font-size: 15px; color: #27435F">En puerta, efectivo</span></button>
+<button type="button" class="op" onClick="{{envio}}" aria-pressed="{{esEnvio}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 78px; padding: 12px 16px; border-radius: 14px; background: #F4FBFF; color: #0A1F3A; font: 500 17px/1.35 Inter, sans-serif; cursor: pointer; border: 3px solid {{bEnvio}}"><span style="font-weight: 600">Delivery</span><span style="font-size: 15px; color: #27435F">Córdoba Capital</span></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="nom" style="font-weight: 600">Nombre</label><input id="nom" type="text" autocomplete="name" value="{{nom}}" onChange="{{ponNom}}" style="width: 100%; box-sizing: border-box; min-height: 54px; padding: 12px 16px; border: 2px solid #4B7C9C; border-radius: 12px; background: #FFFFFF; color: #0A1F3A; font: 500 17px/1.3 Inter, sans-serif"><p role="alert" style="margin: 0; font-weight: 600; color: #A3202F; font-size: 16px">{{eNom}}</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="tel" style="font-weight: 600">WhatsApp</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" value="{{tel}}" onChange="{{ponTel}}" style="width: 100%; box-sizing: border-box; min-height: 54px; padding: 12px 16px; border: 2px solid #4B7C9C; border-radius: 12px; background: #FFFFFF; color: #0A1F3A; font: 500 17px/1.3 Inter, sans-serif"><p role="alert" style="margin: 0; font-weight: 600; color: #A3202F; font-size: 16px">{{eTel}}</p></div>
+<sc-if value="{{esEnvio}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; gap: 6px"><label for="dir" style="font-weight: 600">Dirección en Córdoba Capital</label><input id="dir" type="text" autocomplete="street-address" value="{{dir}}" onChange="{{ponDir}}" style="width: 100%; box-sizing: border-box; min-height: 54px; padding: 12px 16px; border: 2px solid #4B7C9C; border-radius: 12px; background: #FFFFFF; color: #0A1F3A; font: 500 17px/1.3 Inter, sans-serif"><p role="alert" style="margin: 0; font-weight: 600; color: #A3202F; font-size: 16px">{{eDir}}</p></div></sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="nota" style="font-weight: 600">Nota <span style="font-weight: 400; color: #27435F">(opcional)</span></label><input id="nota" type="text" value="{{nota}}" onChange="{{ponNota}}" style="width: 100%; box-sizing: border-box; min-height: 54px; padding: 12px 16px; border: 2px solid #4B7C9C; border-radius: 12px; background: #FFFFFF; color: #0A1F3A; font: 500 17px/1.3 Inter, sans-serif"></div>
+<p style="margin: 6px 0 0; color: #27435F">{{textoPago}}</p>
+<button type="button" class="b" onClick="{{confirmar}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55); width: 100%"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M9 0h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1z" fill="currentColor"></path></svg><span>Confirmar pedido {{total}}</span></button>
+</div>
+</sc-if>
+
+<sc-if value="{{verListo}}" hint-placeholder-val="{{false}}">
+<div class="f-ambar" style="color: #0A1F3A; border-radius: 24px; padding: clamp(28px, 4vw, 52px) clamp(20px, 4vw, 52px) 68px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px 44px">
+<div class="foto"><img class="fl" src="../imagenes/personaje-frutilla.png" alt="Personaje rosa con los pulgares arriba" style="width: 100%; height: 100%; object-fit: contain"></div>
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<h1 role="status" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(30px, 3.9vw, 50px); line-height: 1.04"><span style="color: #0A4C86">¡Pedido confirmado!</span></h1>
+<p style="margin: 0; font-size: 18px; color: #27435F">{{ult.texto}}</p>
+<sc-for list="{{ult.lineas}}" as="l" hint-placeholder-count="0"><div style="display: flex; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 2px solid rgba(10,31,58,0.22)"><span>{{l.n}} x {{l.nombre}}<span style="display: block; font-size: 15px; color: #27435F">{{l.det}}</span></span><span style="font-weight: 600">{{l.precio}}</span></div></sc-for>
+<div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 20px; font-weight: 500">Total</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: 38px; color: #0A1F3A">{{ult.total}}</span></div>
+<button type="button" class="b" onClick="{{cerrar}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55)">Volver a la página</button>
+</div>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{verLado}}" hint-placeholder-val="{{false}}">
+<aside aria-label="Carrito" class="{{claseLado}}">
+<div class="f-ambar" style="color: #0A1F3A; border-radius: 24px; padding: 28px 24px 52px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; text-wrap: balance; font-size: clamp(25px, 2.6vw, 34px); line-height: 1.06; color: #0A4C86">Mi pedido</h2>
+<sc-if value="{{vacio}}" hint-placeholder-val="{{true}}"><p style="margin: 0; color: #27435F">Todavía está vacío. Tocá un helado o un combo para elegir tamaño y sabores.</p></sc-if>
+<sc-for list="{{lineas}}" as="l" hint-placeholder-count="0">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 2px solid rgba(10,31,58,0.22)">
+<div style="display: flex; align-items: center; gap: 12px"><img src="{{l.pote}}" alt="" style="flex: none; width: 50px; height: auto"><span style="flex: 1 1 0; min-width: 0; font-weight: 600">{{l.nombre}}<span style="display: block; font-weight: 400; font-size: 15px; line-height: 1.4; color: #27435F">{{l.det}}</span></span><span style="font-weight: 600">{{l.precio}}</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><button type="button" class="b" aria-label="{{l.lm}}" onClick="{{l.menos}}" style="width: 44px; height: 44px; border: 2px solid #3FA9D8; border-radius: 10px; background: #020A12; box-shadow: inset 0 0 12px -1px rgba(111,214,255,0.7); color: #EEF3FA; font: 600 20px/1 Inter, sans-serif; cursor: pointer; padding: 0">−</button><span style="min-width: 26px; text-align: center; font-weight: 600">{{l.n}}</span><button type="button" class="b" aria-label="{{l.lp}}" onClick="{{l.mas}}" style="width: 44px; height: 44px; border: 2px solid #3FA9D8; border-radius: 10px; background: #020A12; box-shadow: inset 0 0 12px -1px rgba(111,214,255,0.7); color: #EEF3FA; font: 600 20px/1 Inter, sans-serif; cursor: pointer; padding: 0">+</button></div>
+</div>
+</sc-for>
+<sc-if value="{{hayAlgo}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><span style="font-weight: 500">Total con {{modoCorto}}</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: 36px; color: #0A1F3A">{{total}}</span></div>
+<sc-if value="{{notaCombo}}" hint-placeholder-val="{{false}}"><p style="margin: 0; font-size: 15px; color: #27435F">El envío de los combos se coordina por mensaje.</p></sc-if>
+<sc-if value="{{puedeSeguir}}" hint-placeholder-val="{{true}}"><button type="button" class="b" onClick="{{seguir}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55); width: 100%">Continuar</button></sc-if>
+</div>
+</sc-if>
+</div>
+</aside>
+</sc-if>
+</main>
+<sc-if value="{{verBarra}}" hint-placeholder-val="{{false}}">
+<div class="barra"><button type="button" class="b" onClick="{{irCarrito}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; box-sizing: border-box; padding: 12px 26px; border-radius: 14px; font: 600 18px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer; border: 0; background: #020A12; color: #B5EAFF; box-shadow: inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55); width: 100%; justify-content: space-between"><span style="display: flex; align-items: center; gap: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 10 10" shape-rendering="crispEdges" style="flex: none"><path d="M3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z" fill="currentColor"></path></svg><span>Ver mi pedido ({{cantidad}})</span></span><span>{{total}}</span></button></div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":4830}}'>
+const SAB = [
+  { id: 'choco', nombre: 'Chocolate', corto: 'CHOCO', texto: 'Cacao amargo intenso y textura cremosa.', img: '../imagenes/personaje-chocolate.png', alt: 'Personaje de Chocolate sacando músculo', color: '#6FD6FF', hay: true },
+  { id: 'cookies', nombre: 'Cookies & Cream', corto: 'COOKIES', texto: 'Crema con galletitas trituradas.', img: '../imagenes/personaje-cookies.png', alt: 'Personaje de Cookies & Cream con muñequeras rojas', color: '#6FD6FF', hay: true },
+  { id: 'frutilla', nombre: 'Frutilla', corto: 'FRUTILLA', texto: 'Próximamente.', img: '../imagenes/personaje-frutilla.png', alt: 'Personaje de Frutilla con los pulgares arriba', color: '#6FD6FF', hay: false }
+];
+const CAN = [
+  { id: 'pistacho', nombre: 'Pistacho', img: '../imagenes/voto-pistacho.png', color: '#6FD6FF' },
+  { id: 'nutella', nombre: 'Nutella', img: '../imagenes/voto-nutella.png', color: '#6FD6FF' },
+  { id: 'ddl', nombre: 'Dulce de leche', img: '../imagenes/voto-dulce-de-leche.png', color: '#6FD6FF' },
+  { id: 'menta', nombre: 'Menta granizada', img: '../imagenes/voto-menta-granizada.png', color: '#6FD6FF' }
+];
+const POTE = { choco: { q: '../imagenes/pote-chocolate-cuarto.png', m: '../imagenes/pote-chocolate-medio.png' }, cookies: { q: '../imagenes/pote-cookies-cuarto.png', m: '../imagenes/pote-cookies-medio.png' }, frutilla: { q: '../imagenes/pote-frutilla-cuarto.png', m: '../imagenes/pote-frutilla-cuarto.png' } };
+const clase = (tema, id) => 'f-' + (tema === 'sabor' ? id : tema === 'escena' ? 'escena' : 'hielo');
+const PRE = { q: { r: 9360, d: 12960, t: '1/4 kg' }, m: { r: 15120, d: 19440, t: '1/2 kg' } };
+const COM = {
+  deg: { p: 16800, t: 'Pack Degustación', x: '2 potes de 1/4 kg, uno de cada sabor.', d: '1 Chocolate y 1 Cookies & Cream, 1/4 kg', tam: '1/4 kg', n: 2 },
+  sem: { p: 27200, t: 'Pack Semana Fit', x: '2 potes de 1/2 kg con los sabores que quieras.', tam: '1/2 kg', n: 2, mezcla: true },
+  club: { p: 67400, t: 'Protenice Club', x: '8 potes de 1/4 kg por mes, con entrega semanal.', tam: '1/4 kg', n: 8, mezcla: true }
+};
+// Claves del carrito: 'h|sabor|tamaño' para helados, 'c|combo|potes de chocolate' para combos
+const leer = (k, modo) => {
+  const [t, a, b] = k.split('|');
+  if (t === 'h') return { nombre: SAB.find((z) => z.id === a).nombre, det: PRE[b].t, pote: POTE[a][b], p: PRE[b][modo] };
+  const c = COM[a], ch = Number(b), co = c.n - ch;
+  return { nombre: c.t, det: c.mezcla ? [ch && ch + ' Chocolate', co && co + ' Cookies & Cream'].filter(Boolean).join(' y ') + ', ' + c.tam : c.d, pote: (ch ? POTE.choco : POTE.cookies)[a === 'sem' ? 'm' : 'q'], p: c.p, combo: true };
+};
+const DEMO = { 'h|cookies|m': 1, 'h|choco|q': 2 };
+const MAPA = ['.....F.....', '.##.###.##.', '.#F..#..F#.', '.#.#...#.#.', '...#...#...', '.#.#...#.#.', '.#F..#..F#.', '.##.###.##.', '.....F.....'];
+const pesos = (n) => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+const DIR = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.boton = null;
+    this.refHielo = (el) => { this.boton = el; };
+    this.state = Object.assign({ sab: 1, tam: 'q', modo: 'r', cart: {}, aviso: '', cand: null, voto: null, paso: 'inicio', fi: null, nom: '', tel: '', calle: '', nota: '', err: {}, ult: { lineas: [] } }, this.arranque(props && props.pantalla), this.nivel('listo'));
+  }
+  arranque(p) {
+    if (!p) return {};
+    const fi = p === 'ficha' ? { t: 'h', id: 'choco', tam: 'm', ch: 1, n: 1 } : null;
+    return { paso: p, fi, cart: Object.assign({}, DEMO) };
+  }
+  ir(paso, extra) {
+    clearInterval(this.reloj);
+    this.setState(Object.assign({ paso, aviso: '', err: {} }, this.state.fase === 'jugando' ? this.nivel('listo') : {}, extra));
+    if (typeof window !== 'undefined') window.scrollTo(0, 0);
+  }
+  ficha(t, id, tam) { this.ir('ficha', { fi: { t, id, tam: tam || 'q', ch: t === 'c' ? COM[id].n / 2 : 0, n: 1 } }); }
+  confirmar(lineas, total) {
+    const st = this.state, err = {};
+    if (!st.nom.trim()) err.nom = 'Decinos tu nombre.';
+    if (st.tel.replace(/\D/g, '').length < 8) err.tel = 'Poné tu WhatsApp con la característica.';
+    if (st.modo === 'd' && !st.calle.trim()) err.dir = 'Decinos a dónde lo llevamos.';
+    if (Object.keys(err).length) { this.setState({ err }); return; }
+    const texto = 'Gracias, ' + st.nom.trim() + '. Te escribimos por WhatsApp para coordinar ' + (st.modo === 'r' ? 'el retiro.' : 'la entrega.');
+    this.ir('listo', { ult: { lineas, total, texto }, cart: {}, nota: '' });
+  }
+  nivel(fase) {
+    const hielo = [], fr = [];
+    MAPA.forEach((f, y) => f.split('').forEach((c, x) => { hielo.push(c === '#'); if (c === 'F') fr.push({ x, y }); }));
+    return { fase, hielo, fr, j: { x: 5, y: 4 }, dir: [1, 0], malos: [{ x: 0, y: 0 }, { x: 10, y: 8 }] };
+  }
+  componentWillUnmount() { clearInterval(this.reloj); }
+  jugar() {
+    clearInterval(this.reloj);
+    this.setState(this.nivel('jugando'));
+    this.reloj = setInterval(() => this.tic(), 560);
+    if (this.boton) this.boton.focus({ preventScroll: true });
+  }
+  libre(s, x, y) { return x >= 0 && y >= 0 && x < 11 && y < 9 && !s.hielo[y * 11 + x]; }
+  fin(s) {
+    if (s.malos.some((m) => m.x === s.j.x && m.y === s.j.y)) s.fase = 'perdio';
+    else if (!s.fr.length) s.fase = 'gano';
+    if (s.fase !== 'jugando') clearInterval(this.reloj);
+    return s;
+  }
+  tic() {
+    this.setState((p) => {
+      if (p.fase !== 'jugando') return null;
+      const malos = p.malos.map((m) => {
+        const op = Object.values(DIR).map((d) => ({ x: m.x + d[0], y: m.y + d[1] })).filter((c) => this.libre(p, c.x, c.y));
+        if (!op.length) return m;
+        const dist = (c) => Math.abs(c.x - p.j.x) + Math.abs(c.y - p.j.y);
+        return Math.random() < 0.55 ? op.sort((a, b) => dist(a) - dist(b))[0] : op[Math.floor(Math.random() * op.length)];
+      });
+      return this.fin(Object.assign({}, p, { malos }));
+    });
+  }
+  mover(d) {
+    this.setState((p) => {
+      if (p.fase !== 'jugando') return null;
+      const x = p.j.x + d[0], y = p.j.y + d[1], s = Object.assign({}, p, { dir: d });
+      if (this.libre(p, x, y)) { s.j = { x, y }; s.fr = p.fr.filter((f) => f.x !== x || f.y !== y); }
+      return this.fin(s);
+    });
+  }
+  congelar() {
+    this.setState((p) => {
+      if (p.fase !== 'jugando') return null;
+      const hielo = p.hielo.slice(), [dx, dy] = p.dir;
+      let x = p.j.x + dx, y = p.j.y + dy;
+      const dentro = () => x >= 0 && y >= 0 && x < 11 && y < 9;
+      if (!dentro()) return null;
+      const romper = hielo[y * 11 + x];
+      while (dentro() && hielo[y * 11 + x] === romper) {
+        if (!romper && (p.malos.some((m) => m.x === x && m.y === y) || p.fr.some((f) => f.x === x && f.y === y))) break;
+        hielo[y * 11 + x] = !romper; x += dx; y += dy;
+      }
+      return { hielo };
+    });
+  }
+  sumar(k, n, aviso) {
+    this.setState((p) => {
+      const cart = Object.assign({}, p.cart); cart[k] = (cart[k] || 0) + n;
+      if (cart[k] <= 0) delete cart[k];
+      return { cart, aviso: aviso || '' };
+    });
+  }
+  renderVals() {
+    const st = this.state, s = SAB[st.sab], on = '#0A1F3A', off = '#8FC3DF', tema = this.props.tema || 'hielo';
+    const pct = (o) => ({ x: (o.x * 100 / 11) + '%', y: (o.y * 100 / 9) + '%' });
+    let total = 0, cantidad = 0, combo = false;
+    const lineas = Object.keys(st.cart).map((k) => {
+      const n = st.cart[k], l = leer(k, st.modo), p = l.p * n, largo = l.nombre + ', ' + l.det;
+      total += p; cantidad += n; if (l.combo) combo = true;
+      return { nombre: l.nombre, det: l.det, pote: l.pote, n, precio: pesos(p), lm: 'Quitar uno de ' + largo, lp: 'Sumar uno de ' + largo, menos: () => this.sumar(k, -1), mas: () => this.sumar(k, 1) };
+    });
+    const paso = st.paso, ret = st.modo === 'r', fi = {};
+    if (st.fi) {
+      const f = st.fi, hel = f.t === 'h', sab = SAB.find((z) => z.id === f.id), c = COM[f.id], pon = (o) => this.setState((q) => ({ fi: Object.assign({}, q.fi, o) }));
+      const clave = hel ? 'h|' + f.id + '|' + f.tam : 'c|' + f.id + '|' + f.ch, l = leer(clave, st.modo);
+      Object.assign(fi, { clase: hel ? clase(tema, f.id).replace('escena', 'escenag') : tema === 'escena' ? 'f-escenag' : 'f-ambar', p1: POTE[hel ? f.id : 'choco'][hel ? f.tam : f.id === 'sem' ? 'm' : 'q'], p2: hel ? sab.img : POTE.cookies[f.id === 'sem' ? 'm' : 'q'], w1: hel ? '62%' : '54%', w2: hel ? '42%' : '54%', mr: hel ? '-7%' : '-6%', altPote: 'Pote de telgopor con helado de ' + (hel ? sab.nombre : 'Chocolate'), esHelado: hel, esCombo: !hel, nombre: l.nombre, texto: hel ? sab.texto : c.x, img: hel ? sab.img : '', alt: hel ? sab.alt : 'Pote de telgopor con helado de Cookies & Cream', n: f.n, total: pesos(l.p * f.n),
+        tamanos: ['q', 'm'].map((t) => ({ pote: hel ? POTE[f.id][t] : '', w: t === 'q' ? '44px' : '54px', nombre: PRE[t].t, prote: (t === 'q' ? 30 : 60) + ' g de proteína', precio: pesos(PRE[t][st.modo]), activo: t === f.tam, borde: t === f.tam ? on : off, elegir: () => pon({ tam: t }) })),
+        mezcla: !hel && !!c.mezcla, reparto: hel ? '' : 'Repartí los ' + c.n + ' potes de ' + c.tam,
+        gustos: hel ? [] : [['Chocolate', f.ch, 1], ['Cookies & Cream', c.n - f.ch, -1]].map(([nombre, n, d]) => ({ nombre, n, min: n === 0, max: n === c.n, om: n === 0 ? 0.4 : 1, ox: n === c.n ? 0.4 : 1, lm: 'Un pote menos de ' + nombre, lp: 'Un pote más de ' + nombre, menos: () => pon({ ch: f.ch - d }), mas: () => pon({ ch: f.ch + d }) })),
+        menos: () => pon({ n: Math.max(1, f.n - 1) }), mas: () => pon({ n: f.n + 1 }),
+        agregar: () => { this.sumar(clave, f.n); this.ir('menu', { fi: null }); } });
+    }
+    const cand = CAN.find((k) => k.id === st.cand), voto = CAN.find((k) => k.id === st.voto), yaVoto = !!cand && st.cand === st.voto;
+    const j = pct(st.j), totalF = 6;
+    return {
+      s: Object.assign({ falta: !s.hay, pote: POTE[s.id][st.tam], altPote: 'Pote de telgopor con helado de ' + s.nombre, clase: clase(tema, s.id).replace('escena', 'escenag') }, s),
+      sabores: SAB.map((f, i) => ({ nombre: f.nombre, pote: POTE[f.id].q, img: f.img, activo: i === st.sab, borde: i === st.sab ? on : off, elegir: () => this.setState({ sab: i, aviso: '' }) })),
+      cuarto: () => this.setState({ tam: 'q' }), medio: () => this.setState({ tam: 'm' }),
+      esCuarto: st.tam === 'q', esMedio: st.tam === 'm', bCuarto: st.tam === 'q' ? on : off, bMedio: st.tam === 'm' ? on : off,
+      pRetiro: pesos(PRE[st.tam].r), pEnvio: pesos(PRE[st.tam].d),
+      agregar: () => this.sumar('h|' + s.id + '|' + st.tam, 1, 'Sumaste ' + s.nombre + ' de ' + PRE[st.tam].t + '.'), aviso: st.aviso, hayAviso: !!st.aviso,
+      addDeg: () => this.sumar('c|deg|1', 1, 'Sumaste el Pack Degustación.'), verSem: () => this.ficha('c', 'sem'), verClub: () => this.ficha('c', 'club'),
+      enInicio: paso === 'inicio', enTienda: paso !== 'inicio', abrir: () => this.ir('menu'), cerrar: () => this.ir('inicio'),
+      verMenu: paso === 'menu' || paso === 'carrito', verFicha: paso === 'ficha', verDatos: paso === 'datos', verListo: paso === 'listo', verLado: paso !== 'listo',
+      claseCentro: 'centro' + (paso === 'carrito' ? ' tapado' : ''), claseLado: 'lado' + (paso === 'carrito' ? ' ver' : ''), verBarra: paso === 'menu' && cantidad > 0,
+      atras: () => this.ir({ ficha: 'menu', carrito: 'menu', datos: 'carrito' }[paso] || 'inicio'), textoAtras: { ficha: 'Volver', carrito: 'Volver', datos: 'Volver' }[paso] || 'Salir',
+      irCarrito: () => this.ir('carrito'), seguir: () => this.ir('datos'), puedeSeguir: paso !== 'datos', hayAlgo: cantidad > 0, modoCorto: ret ? 'retiro' : 'delivery',
+      textoModo: ret ? 'Lo pasás a buscar por la puerta y pagás en efectivo.' : 'Te lo llevamos dentro de Córdoba Capital, a precio de delivery.',
+      textoPago: ret ? 'Pagás en efectivo cuando lo retirás. Te escribimos por WhatsApp para coordinar el horario.' : 'Te escribimos por WhatsApp para coordinar la entrega y el pago.',
+      fRetiro: ret ? '#FFB51F' : 'transparent', cRetiro: ret ? '#15100A' : '#EEF3FA', fEnvio: ret ? 'transparent' : '#FFB51F', cEnvio: ret ? '#EEF3FA' : '#15100A',
+      helados: SAB.map((f) => ({ nombre: f.nombre, pote: POTE[f.id].q, clase: clase(tema, f.id), fp: '#FFB51F', img: f.img, falta: !f.hay, op: f.hay ? 1 : 0.45, texto: f.hay ? f.texto : 'Todavía no está a la venta.', precio: f.hay ? 'Desde ' + pesos(PRE.q[st.modo]) : 'Próximamente', abrir: () => this.ficha('h', f.id) })),
+      combos: Object.keys(COM).map((id) => ({ nombre: COM[id].t, clase: tema === 'escena' ? 'f-escena' : 'f-ambar', fp: tema === 'escena' ? '#FFB51F' : '#FFFFFF', p1: POTE.choco[id === 'sem' ? 'm' : 'q'], p2: POTE.cookies[id === 'sem' ? 'm' : 'q'], texto: COM[id].x, precio: pesos(COM[id].p), abrir: () => this.ficha('c', id) })), fi,
+      nom: st.nom, tel: st.tel, dir: st.calle, nota: st.nota, eNom: st.err.nom || '', eTel: st.err.tel || '', eDir: st.err.dir || '',
+      ponNom: (e) => this.setState({ nom: e.target.value }), ponTel: (e) => this.setState({ tel: e.target.value }), ponDir: (e) => this.setState({ calle: e.target.value }), ponNota: (e) => this.setState({ nota: e.target.value }),
+      confirmar: () => { if (cantidad) this.confirmar(lineas, pesos(total)); }, ult: st.ult,
+      candidatos: CAN.map((k) => ({ nombre: k.nombre, img: k.img, color: k.color, activo: k.id === st.cand, borde: k.id === st.cand ? on : off, elegir: () => this.setState({ cand: k.id }) })),
+      votar: () => this.setState((p) => ({ voto: p.cand })), sinElegir: !cand || yaVoto, fgVotar: !cand || yaVoto ? '#A9BFD2' : '#B5EAFF', shVotar: !cand || yaVoto ? 'inset 0 0 0 2px #2B5F80' : 'inset 0 0 0 2px #3FA9D8, inset 0 0 20px 3px rgba(111,214,255,0.85), 0 0 18px -1px rgba(111,214,255,0.55)',
+      textoVotar: !cand ? 'Elegí un sabor' : yaVoto ? 'Ya votaste' : voto ? 'Cambiar a ' + cand.nombre : 'Votar ' + cand.nombre,
+      avisoVoto: voto ? 'Tu voto es para ' + voto.nombre + '.' : '',
+      lineas, cantidad, vacio: !lineas.length, total: pesos(total), notaCombo: combo && st.modo === 'd',
+      retiro: () => this.setState({ modo: 'r' }), envio: () => this.setState({ modo: 'd' }),
+      esRetiro: st.modo === 'r', esEnvio: st.modo === 'd', bRetiro: st.modo === 'r' ? on : off, bEnvio: st.modo === 'd' ? on : off,
+      celdas: st.hielo.map((h) => (h ? 'h' : 'v')), frutas: st.fr.map(pct), malos: st.malos.map(pct), jx: j.x, jy: j.y,
+      juntadas: totalF - st.fr.length, totalF, refHielo: this.refHielo,
+      tapa: st.fase !== 'jugando', cartel: { listo: '¿Listo para el frío?', gano: '¡Nivel completado!', perdio: 'Te agarró la Fiaca', jugando: '' }[st.fase],
+      botonJuego: st.fase === 'listo' ? 'Jugar' : 'Jugar de nuevo', jugar: () => this.jugar(), congelar: () => this.congelar(),
+      arr: () => this.mover(DIR.ArrowUp), aba: () => this.mover(DIR.ArrowDown), izq: () => this.mover(DIR.ArrowLeft), der: () => this.mover(DIR.ArrowRight),
+      teclas: (e) => { if (DIR[e.key] && this.state.fase === 'jugando') { e.preventDefault(); this.mover(DIR[e.key]); } }
+    };
+  }
+}
+</script>
+</body>
+</html>
