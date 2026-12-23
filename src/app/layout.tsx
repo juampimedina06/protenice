@@ -13,7 +13,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es-AR">
+    // Browser extensions (e.g. TransOver) inject attributes on <html> before React hydrates.
+    // suppressHydrationWarning only applies to this element's own attributes, not its children.
+    <html lang="es-AR" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
