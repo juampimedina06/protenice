@@ -1,7 +1,7 @@
 export type DeliveryMode = 'r' | 'd';
 export type SizeId = 'q' | 'm';
-export type FlavorId = 'choco' | 'cookies' | 'frutilla';
-export type PurchasableFlavorId = 'choco' | 'cookies';
+export type FlavorId = 'choco' | 'cookies' | 'dubai' | 'menta' | 'frutilla';
+export type PurchasableFlavorId = 'choco' | 'cookies' | 'dubai' | 'menta';
 export type ComboId = 'deg' | 'sem' | 'club';
 export type VoteCandidateId = 'pistacho' | 'avellanas' | 'ddl' | 'menta';
 
@@ -192,6 +192,32 @@ export const FLAVORS: readonly FlavorConfig[] = [
     available: true,
   },
   {
+    id: 'dubai',
+    name: 'Chocolate Dubai',
+    shortName: 'DUBAI',
+    description: 'Chocolate intenso con crema de pistacho y kataifi crocante.',
+    characterImage: '/imagenes/personaje-dubai.png',
+    characterAlt: 'Personaje de Chocolate Dubai con crema de pistacho',
+    pots: {
+      q: '/imagenes/pote-dubai-cuarto.png',
+      m: '/imagenes/pote-dubai-medio.png',
+    },
+    available: true,
+  },
+  {
+    id: 'menta',
+    name: 'Menta granizada',
+    shortName: 'MENTA',
+    description: 'Menta fresca con granizado de chocolate amargo.',
+    characterImage: '/imagenes/personaje-menta.png',
+    characterAlt: 'Personaje de Menta granizada con los pulgares arriba',
+    pots: {
+      q: '/imagenes/pote-menta-cuarto.png',
+      m: '/imagenes/pote-menta-medio.png',
+    },
+    available: true,
+  },
+  {
     id: 'frutilla',
     name: 'Frutilla',
     shortName: 'FRUTILLA',
@@ -209,7 +235,9 @@ export const FLAVORS: readonly FlavorConfig[] = [
 const FLAVOR_MAP: Record<FlavorId, FlavorConfig> = {
   choco: FLAVORS[0],
   cookies: FLAVORS[1],
-  frutilla: FLAVORS[2],
+  dubai: FLAVORS[2],
+  menta: FLAVORS[3],
+  frutilla: FLAVORS[4],
 };
 
 /**
@@ -319,7 +347,7 @@ export const FALLBACK_CATALOG: Catalog = {
     sem: conAhorro({ ...COMBO_BASE.sem, available: true }, SIZE_PRICES),
     club: conAhorro({ ...COMBO_BASE.club, available: true }, SIZE_PRICES),
   },
-  voteCandidates: VOTE_CANDIDATES,
+  voteCandidates: VOTE_CANDIDATES.filter((candidate) => candidate.id !== 'menta'),
   store: { open: true, closedMessage: DEFAULT_CLOSED_MESSAGE },
 };
 

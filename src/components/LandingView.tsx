@@ -12,7 +12,6 @@ import {
   VoteCandidateId,
 } from '@/config/catalogo';
 import {
-  BagIcon,
   CheckIcon,
   ConeIcon,
   GamepadIcon,
@@ -24,6 +23,8 @@ import {
   TrophyIcon,
 } from './PixelIcons';
 import { MinigameSection } from './MinigameSection';
+import { ReactBitsNav } from './ReactBitsNav';
+import { SpotlightCard } from './SpotlightCard';
 
 const ACTIVE_BORDER = '#0A1F3A';
 const INACTIVE_BORDER = '#8FC3DF';
@@ -96,69 +97,7 @@ export function LandingView({
 
   return (
     <div>
-      <header
-        style={{
-          maxWidth: 1280,
-          margin: '0 auto',
-          padding: '20px 24px',
-          boxSizing: 'border-box',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px 28px',
-        }}
-      >
-        <a
-          href="#inicio"
-          aria-label="PROTENICE, inicio"
-          style={{ display: 'block', lineHeight: 0 }}
-        >
-          <img
-            src="/imagenes/logo-letras.png"
-            alt="PROTENICE"
-            style={{ width: 190, height: 48 }}
-          />
-        </a>
-        <nav
-          aria-label="Principal"
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: '4px 24px',
-            fontWeight: 500,
-            fontSize: 16,
-          }}
-        >
-          <a href="#sabores" style={{ color: '#EEF3FA', textDecoration: 'none', padding: '10px 0' }}>
-            Sabores
-          </a>
-          <a href="#combos" style={{ color: '#EEF3FA', textDecoration: 'none', padding: '10px 0' }}>
-            Combos
-          </a>
-          <a href="#votar" style={{ color: '#EEF3FA', textDecoration: 'none', padding: '10px 0' }}>
-            Votar
-          </a>
-          <a href="#juego" style={{ color: '#EEF3FA', textDecoration: 'none', padding: '10px 0' }}>
-            Jugar
-          </a>
-          <button
-            type="button"
-            className="b"
-            onClick={onOpenStore}
-            style={{
-              ...PRIMARY_BTN_STYLE,
-              minHeight: 46,
-              padding: '10px 18px',
-              fontSize: 16,
-            }}
-          >
-            <BagIcon />
-            <span>Mi pedido ({cartCount})</span>
-          </button>
-        </nav>
-      </header>
+      <ReactBitsNav cartCount={cartCount} onOpenStore={onOpenStore} />
 
       {(!catalog.store.open || removedNotice) && (
         <div role="status" style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px 16px' }}>
@@ -365,8 +304,9 @@ export function LandingView({
             Elegí tu sabor
           </h2>
 
-          <div
+          <SpotlightCard
             className="f-hielo"
+            spotlightColor="rgba(255, 255, 255, 0.3)"
             style={{
               color: '#0A1F3A',
               borderRadius: 24,
@@ -432,11 +372,7 @@ export function LandingView({
               <div
                 role="group"
                 aria-label="Sabores"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                  gap: 12,
-                }}
+                className="flavor-grid"
               >
                 {flavors.map((flavor, idx) => {
                   const isActive = idx === selectedFlavorIndex;
@@ -452,28 +388,48 @@ export function LandingView({
                       aria-pressed={isActive}
                       aria-label={flavor.name}
                       style={{
-                        minHeight: 104,
+                        minHeight: 100,
                         minWidth: 0,
                         border: `3px solid ${isActive ? ACTIVE_BORDER : INACTIVE_BORDER}`,
                         background: '#F4FBFF',
                         borderRadius: 16,
-                        padding: '8px 4px',
+                        padding: '8px 4px 6px',
                         cursor: 'pointer',
                         display: 'flex',
+                        flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        gap: 4,
+                        opacity: flavor.available ? 1 : 0.72,
                       }}
                     >
                       <img
                         src={flavor.pots.q}
                         alt=""
                         style={{
-                          height: 82,
+                          height: 64,
                           width: 'auto',
                           maxWidth: '100%',
                           objectFit: 'contain',
                         }}
                       />
+                      <span
+                        style={{
+                          fontFamily: "'Space Grotesk', Inter, sans-serif",
+                          fontWeight: 700,
+                          fontSize: 11,
+                          lineHeight: 1.1,
+                          letterSpacing: '-0.02em',
+                          color: '#0A1F3A',
+                          textAlign: 'center',
+                          maxWidth: '100%',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {flavor.shortName}
+                      </span>
                     </button>
                   );
                 })}
@@ -659,7 +615,7 @@ export function LandingView({
                 </p>
               )}
             </div>
-          </div>
+          </SpotlightCard>
         </section>
 
         <section
@@ -674,8 +630,9 @@ export function LandingView({
             gap: 22,
           }}
         >
-          <div
+          <SpotlightCard
             className="f-ambar"
+            spotlightColor="rgba(255, 250, 224, 0.36)"
             style={{
               color: '#0A1F3A',
               borderRadius: 24,
@@ -762,7 +719,7 @@ export function LandingView({
                 {clubOnSale ? 'Elegir sabores' : 'No disponible'}
               </button>
             </div>
-          </div>
+          </SpotlightCard>
 
           <div
             style={{
@@ -771,8 +728,9 @@ export function LandingView({
               gap: 22,
             }}
           >
-            <div
+            <SpotlightCard
               className="f-hielo"
+              spotlightColor="rgba(255, 255, 255, 0.3)"
               style={{
                 color: '#0A1F3A',
                 borderRadius: 24,
@@ -861,10 +819,11 @@ export function LandingView({
                   {degOnSale ? 'Sumar pack' : 'No disponible'}
                 </button>
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div
+            <SpotlightCard
               className="f-hielo"
+              spotlightColor="rgba(255, 255, 255, 0.3)"
               style={{
                 color: '#0A1F3A',
                 borderRadius: 24,
@@ -951,7 +910,7 @@ export function LandingView({
                   {semOnSale ? 'Elegir sabores' : 'No disponible'}
                 </button>
               </div>
-            </div>
+            </SpotlightCard>
           </div>
 
           <p style={{ margin: 0, color: '#A9B7C9' }}>

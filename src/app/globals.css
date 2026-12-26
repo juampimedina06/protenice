@@ -292,4 +292,354 @@ textarea:focus-visible {
   .mv {
     transition: none;
   }
+
+  .rb-pill-indicator,
+  .rb-pill-label,
+  .rb-spotlight-overlay,
+  .rb-menu-bars span {
+    transition: none !important;
+  }
+
+  .rb-spotlight-overlay {
+    opacity: 0 !important;
+  }
+}
+
+/* Scroll offset for floating sticky PillNav header */
+#sabores,
+#combos,
+#votar,
+#juego {
+  scroll-margin-top: 96px;
+}
+
+/* React Bits PillNav floating sticky header */
+.rb-nav-header {
+  position: sticky;
+  top: 12px;
+  z-index: 40;
+  padding: 0 16px;
+  margin-top: 12px;
+}
+
+.rb-nav-shell {
+  max-width: 1248px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.rb-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 18px;
+  border-radius: 999px;
+  background: rgba(8, 20, 36, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(111, 214, 255, 0.28);
+  box-shadow:
+    0 10px 30px rgba(2, 10, 18, 0.55),
+    inset 0 1px 0 rgba(181, 234, 255, 0.16);
+}
+
+.rb-nav-logo {
+  display: flex;
+  align-items: center;
+  flex: none;
+  line-height: 0;
+  border-radius: 999px;
+  padding: 2px 4px;
+}
+
+.rb-nav-logo-img {
+  width: 158px;
+  height: 40px;
+  object-fit: contain;
+  display: block;
+}
+
+.rb-pill-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.rb-pill-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(2, 10, 18, 0.65);
+  border: 1px solid rgba(111, 214, 255, 0.2);
+}
+
+.rb-pill-indicator {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(111, 214, 255, 0.28), rgba(63, 169, 216, 0.22));
+  box-shadow:
+    inset 0 0 0 1px rgba(181, 234, 255, 0.45),
+    0 0 16px rgba(111, 214, 255, 0.35);
+  pointer-events: none;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.rb-pill-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: #D7E7F7;
+  text-decoration: none;
+  font: 600 15px/1 Inter, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.rb-pill-link:hover,
+.rb-pill-link.is-active {
+  color: #FFFFFF;
+}
+
+.rb-pill-label-wrap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 1.25em;
+  line-height: 1.25em;
+}
+
+.rb-pill-label {
+  display: block;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rb-pill-label-bottom {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  color: #B5EAFF;
+}
+
+.rb-pill-link:hover .rb-pill-label-top,
+.rb-pill-link:focus-visible .rb-pill-label-top {
+  transform: translateY(-100%);
+}
+
+.rb-pill-link:hover .rb-pill-label-bottom,
+.rb-pill-link:focus-visible .rb-pill-label-bottom {
+  transform: translateY(-100%);
+}
+
+.rb-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.rb-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  background: #020A12;
+  color: #B5EAFF;
+  font: 600 15px/1.2 Inter, system-ui, sans-serif;
+  box-shadow:
+    inset 0 0 0 2px #3FA9D8,
+    inset 0 0 18px 2px rgba(111, 214, 255, 0.8),
+    0 0 16px -2px rgba(111, 214, 255, 0.55);
+  white-space: nowrap;
+}
+
+.rb-cart-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #FFB51F;
+  color: #0A1F3A;
+  font: 700 13px/1 'Space Grotesk', Inter, sans-serif;
+}
+
+.rb-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid rgba(111, 214, 255, 0.35);
+  background: rgba(2, 10, 18, 0.78);
+  color: #B5EAFF;
+  cursor: pointer;
+}
+
+.rb-menu-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 18px;
+}
+
+.rb-menu-bars span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.rb-menu-toggle.is-open .rb-menu-bars span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.rb-menu-toggle.is-open .rb-menu-bars span:nth-child(2) {
+  opacity: 0;
+}
+
+.rb-menu-toggle.is-open .rb-menu-bars span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.rb-mobile-drawer {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 22px;
+  background: rgba(8, 20, 36, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(111, 214, 255, 0.28);
+  box-shadow: 0 14px 36px rgba(2, 10, 18, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rb-mobile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  color: #EEF3FA;
+  text-decoration: none;
+  font: 600 16px/1.2 Inter, system-ui, sans-serif;
+}
+
+.rb-mobile-link:hover,
+.rb-mobile-link.is-active {
+  background: rgba(111, 214, 255, 0.14);
+  color: #B5EAFF;
+}
+
+.rb-mobile-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.rb-mobile-link.is-active .rb-mobile-dot {
+  background: #FFB51F;
+  box-shadow: 0 0 10px rgba(255, 181, 31, 0.8);
+}
+
+@media (max-width: 768px) {
+  .rb-nav-header {
+    padding: 0 12px;
+  }
+
+  .rb-nav-bar {
+    padding: 6px 8px 6px 14px;
+    gap: 8px;
+  }
+
+  .rb-nav-logo-img {
+    width: 126px;
+    height: 32px;
+  }
+
+  .rb-pill-nav {
+    display: none;
+  }
+
+  .rb-cart-btn {
+    padding: 8px 13px;
+    font-size: 14px;
+    gap: 7px;
+  }
+
+  .rb-menu-toggle {
+    display: inline-flex;
+  }
+}
+
+/* React Bits SpotlightCard radial pointer glow */
+.rb-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-color: rgba(255, 255, 255, 0.28);
+}
+
+.rb-spotlight-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--spot-x) var(--spot-y),
+    var(--spot-color),
+    transparent 65%
+  );
+  transition: opacity 0.28s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rb-spotlight-card:hover > .rb-spotlight-overlay {
+    opacity: 1;
+  }
+}
+
+/* Responsive 5-flavor selector grid in LandingView */
+.flavor-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .flavor-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

@@ -3,6 +3,7 @@ import {
   conAhorro,
   DEFAULT_CLOSED_MESSAGE,
   FALLBACK_CATALOG,
+  VOTE_CANDIDATES,
   type Catalog,
   type ComboConfig,
   type FlavorConfig,
@@ -108,7 +109,7 @@ export function mergeCatalog(rows: CatalogRows): Catalog {
     .filter((row) => row.active === true)
     .sort((a, b) => Number(a.sort_order) - Number(b.sort_order))
     .flatMap((row): VoteCandidateConfig[] => {
-      const local = base.voteCandidates.find((candidate) => candidate.id === row.id);
+      const local = VOTE_CANDIDATES.find((candidate) => candidate.id === row.id);
       return local ? [{ ...local, name: text(row.name, local.name) }] : [];
     });
 

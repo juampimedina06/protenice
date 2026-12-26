@@ -61,4 +61,20 @@ describe('catalog from Supabase', () => {
     assert.equal(calcularResumenPedido(catalog, cart, 'r').total, 33840);
     assert.equal(calcularResumenPedido(catalog, cart, 'd').total, 45360);
   });
+
+  it('merges Chocolate Dubai and Menta granizada with local assets and standard pricing', () => {
+    const rows = catalogRows();
+    rows.vote_candidates[0].active = false;
+    const catalog = mergeCatalog(rows);
+    assert.equal(catalog.flavors.dubai.available, true);
+    assert.equal(catalog.flavors.dubai.pots.q, FALLBACK_CATALOG.flavors.dubai.pots.q);
+    assert.equal(catalog.flavors.menta.available, true);
+    assert.equal(catalog.flavors.menta.pots.m, FALLBACK_CATALOG.flavors.menta.pots.m);
+    assert.deepEqual(catalog.voteCandidates.map((c) => c.id), ['pistacho']);
+
+    const order = calcularResumenPedido(catalog, { 'h|dubai|m': 1, 'h|menta|q': 1 }, 'r');
+    assert.equal(order.total, 15120 + 9360);
+    const deliveryOrder = calcularResumenPedido(catalog, { 'h|dubai|m': 1, 'h|menta|q': 1 }, 'd');
+    assert.equal(deliveryOrder.total, 19440 + 12960);
+  });
 });

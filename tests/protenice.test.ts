@@ -48,6 +48,31 @@ describe('PROTENICE catalog pricing & order engine', () => {
     assert.equal(pesos(67400), '$67.400');
   });
 
+  it('supports Chocolate Dubai and Menta granizada at standard 1/4 kg and 1/2 kg pricing', () => {
+    const dubaiQuarter = parsearClaveCarrito(CATALOG, 'h|dubai|q', 'r');
+    assert.equal(dubaiQuarter.nombre, 'Chocolate Dubai');
+    assert.equal(dubaiQuarter.unitPrice, 9360);
+    assert.equal(dubaiQuarter.pote, '/imagenes/pote-dubai-cuarto.png');
+
+    const dubaiHalfDelivery = parsearClaveCarrito(CATALOG, 'h|dubai|m', 'd');
+    assert.equal(dubaiHalfDelivery.unitPrice, 19440);
+    assert.equal(dubaiHalfDelivery.pote, '/imagenes/pote-dubai-medio.png');
+
+    const mentaQuarterDelivery = parsearClaveCarrito(CATALOG, 'h|menta|q', 'd');
+    assert.equal(mentaQuarterDelivery.nombre, 'Menta granizada');
+    assert.equal(mentaQuarterDelivery.unitPrice, 12960);
+    assert.equal(mentaQuarterDelivery.pote, '/imagenes/pote-menta-cuarto.png');
+
+    const mentaHalfRetiro = parsearClaveCarrito(CATALOG, 'h|menta|m', 'r');
+    assert.equal(mentaHalfRetiro.unitPrice, 15120);
+    assert.equal(mentaHalfRetiro.pote, '/imagenes/pote-menta-medio.png');
+
+    assert.deepEqual(
+      CATALOG.voteCandidates.map((c) => c.id),
+      ['pistacho', 'avellanas', 'ddl']
+    );
+  });
+
   it('validates combo pricing, flavor splits, and delivery combo shipping flag', () => {
     assert.equal(COMBOS.deg.price, 16800);
     assert.equal(COMBOS.sem.price, 27200);
