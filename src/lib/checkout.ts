@@ -17,6 +17,27 @@ export interface Attempt {
   fingerprint: string;
 }
 
+export interface FormErrors {
+  nom?: string;
+  tel?: string;
+  dir?: string;
+}
+
+/** `report` grows only when errors are reported, which is the only time focus may move. */
+export interface ErrorState {
+  errors: FormErrors;
+  report: number;
+}
+
+export function reportErrors(state: ErrorState, errors: FormErrors): ErrorState {
+  return { errors, report: state.report + 1 };
+}
+
+/** Editing a field clears its error without counting as a new report. */
+export function clearError(state: ErrorState, field: keyof FormErrors): ErrorState {
+  return state.errors[field] ? { ...state, errors: { ...state.errors, [field]: undefined } } : state;
+}
+
 export const EMPTY_FORM: CustomerForm = { nom: '', tel: '', calle: '', nota: '' };
 
 export function fingerprint(cart: Record<string, number>, mode: 'r' | 'd', form: CustomerForm): string {

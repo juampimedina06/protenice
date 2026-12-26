@@ -21,18 +21,21 @@ import {
 import {
   Attempt,
   attemptFor,
+  clearError,
   CustomerForm,
   DRAFT_KEY,
   EMPTY_FORM,
+  ErrorState,
   fingerprint,
+  FormErrors,
   parseDraft,
+  reportErrors,
   sendOrder,
   sendVote,
 } from '@/lib/checkout';
 import { LandingView } from './LandingView';
 import {
   ConfirmedOrderSnapshot,
-  FormErrors,
   OrderAppView,
   ProductDetailState,
   StoreStep,
@@ -69,7 +72,7 @@ export function ProteniceClientApp({ catalog }: { catalog: Catalog }) {
   const [hydrated, setHydrated] = useState(false);
   const [removedNotice, setRemovedNotice] = useState('');
   const [form, setForm] = useState<CustomerForm>(EMPTY_FORM);
-  const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
+  const [fieldErrors, setFieldErrors] = useState<ErrorState>({ errors: {}, report: 0 });
   const [problem, setProblem] = useState<{ message: string; code?: string } | null>(null);
   const [quote, setQuote] = useState<{ fingerprint: string; total: number } | null>(null);
   const [sending, setSending] = useState(false);
@@ -295,7 +298,9 @@ export function ProteniceClientApp({ catalog }: { catalog: Catalog }) {
 
   const changeForm = useCallback((field: keyof CustomerForm, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
-    setFieldErrors((prev) => ({ ...prev, [field === 'calle' ? 'dir' : field]: undefined }));
+    if (field !== 'nota') {
+      setFieldErrors((prev) => clearError(prev, field === 'calle' ? 'dir' : field));
+    }
   }, []);
 
   const handleConfirmOrder = async (website: string) => {
@@ -319,7 +324,7 @@ export function ProteniceClientApp({ catalog }: { catalog: Catalog }) {
     } else if (modo === 'd' && address.length < 5) {
       errors.dir = 'Poné la dirección completa, con calle y número.';
     }
-    setFieldErrors(errors);
+    setFieldErrors((prev) => reportErrors(prev, errors));
     setProblem(null);
     if (Object.keys(errors).length > 0) {
       return;
@@ -393,7 +398,7 @@ export function ProteniceClientApp({ catalog }: { catalog: Catalog }) {
     if (result.kind === 'rejected') {
       const field = FIELD_BY_CODE[result.code];
       if (field) {
-        setFieldErrors({ [field]: result.message });
+        setFieldErrors((prev) => reportErrors(prev, { [field]: result.message }));
       } else {
         setProblem({ message: result.message, code: result.code });
       }
@@ -464,7 +469,7 @@ export function ProteniceClientApp({ catalog }: { catalog: Catalog }) {
           sending={sending}
           onChangeForm={changeForm}
           onClearErrors={() => {
-            setFieldErrors({});
+            setFieldErrors((prev) => ({ ...prev, errors: {} }));
             setProblem(null);
           }}
           step={view}

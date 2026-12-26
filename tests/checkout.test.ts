@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { attemptFor, fingerprint, newKey, parseDraft, sendOrder, sendVote } from '../src/lib/checkout';
+import { attemptFor, clearError, fingerprint, newKey, parseDraft, reportErrors, sendOrder, sendVote } from '../src/lib/checkout';
 
 const FORM = { nom: 'Ana', tel: '3515550001', calle: 'Calle 123', nota: '' };
 const CART = { 'h|choco|q': 2, 'h|cookies|m': 1 };
@@ -51,5 +51,17 @@ describe('checkout attempt', () => {
     assert.deepEqual(await sendOrder(ORDER, hanging, 20), { kind: 'unknown' });
     assert.equal(await sendVote('menta', answer(200, { ok: true })), null);
     assert.match((await sendVote('menta', offline))!, /No pudimos guardar tu voto/);
+  });
+});
+
+describe('form errors', () => {
+  it('count as a new report only when submitting, so typing never moves focus', () => {
+    const submitted = reportErrors({ errors: {}, report: 0 }, { nom: 'Falta', tel: 'Falta' });
+    const typing = clearError(submitted, 'nom');
+    assert.equal(typing.errors.nom, undefined);
+    assert.equal(typing.errors.tel, 'Falta');
+    assert.equal(typing.report, submitted.report);
+    assert.equal(clearError(typing, 'nom'), typing);
+    assert.equal(reportErrors(typing, { tel: 'Falta' }).report, submitted.report + 1);
   });
 });

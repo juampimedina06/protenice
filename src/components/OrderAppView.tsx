@@ -15,7 +15,7 @@ import {
   SizeId,
 } from '@/config/catalogo';
 import type { SavedLine } from '@/lib/api';
-import type { CustomerForm } from '@/lib/checkout';
+import type { CustomerForm, ErrorState } from '@/lib/checkout';
 import {
   BackArrowIcon,
   BagIcon,
@@ -47,12 +47,6 @@ export interface ConfirmedOrderSnapshot {
   total: string;
   notaCombo: boolean;
   whatsappUrl: string;
-}
-
-export interface FormErrors {
-  nom?: string;
-  tel?: string;
-  dir?: string;
 }
 
 const ACTIVE_BORDER = '#0A1F3A';
@@ -98,7 +92,7 @@ export interface OrderAppViewProps {
   catalog: Catalog;
   removedNotice: string;
   form: CustomerForm;
-  fieldErrors: FormErrors;
+  fieldErrors: ErrorState;
   problem: { message: string; code?: string } | null;
   sending: boolean;
   /** Total the customer is about to accept, as shown on the confirm button. */
@@ -129,7 +123,7 @@ export function OrderAppView({
   catalog,
   removedNotice,
   form,
-  fieldErrors: errors,
+  fieldErrors: { errors, report },
   problem,
   sending,
   totalAConfirmar,
@@ -173,7 +167,8 @@ export function OrderAppView({
     if (first) {
       document.getElementById(first)?.focus();
     }
-  }, [errors]);
+    // Only a new report moves focus: edits also change `errors`, and must not steal it.
+  }, [report]);
   useEffect(() => {
     if (step === 'listo') {
       confirmedRef.current?.focus();
