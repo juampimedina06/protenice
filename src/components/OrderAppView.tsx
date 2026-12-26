@@ -1,22 +1,21 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  buildOrderWhatsappUrl,
+  Catalog,
   COMBO_IDS,
-  COMBOS,
   ComboId,
   DeliveryMode,
-  FLAVOR_MAP,
-  FLAVORS,
+  describirClave,
   FlavorId,
   MAX_LINE_QUANTITY,
   OrderSummaryLine,
-  parsearClaveCarrito,
   pesos,
-  SIZE_PRICES,
+  repartosDisponibles,
   SizeId,
 } from '@/config/catalogo';
+import type { SavedLine } from '@/lib/api';
+import type { CustomerForm } from '@/lib/checkout';
 import {
   BackArrowIcon,
   BagIcon,
@@ -42,14 +41,15 @@ export type ProductDetailState =
     };
 
 export interface ConfirmedOrderSnapshot {
+  numero: number;
   texto: string;
-  lineas: OrderSummaryLine[];
+  lineas: SavedLine[];
   total: string;
   notaCombo: boolean;
   whatsappUrl: string;
 }
 
-interface FormErrors {
+export interface FormErrors {
   nom?: string;
   tel?: string;
   dir?: string;
@@ -83,7 +83,28 @@ const INPUT_STYLE: React.CSSProperties = {
   font: '500 17px/1.3 Inter, sans-serif',
 };
 
+const ALERT_STYLE: React.CSSProperties = {
+  margin: 0,
+  padding: '12px 16px',
+  borderRadius: 12,
+  border: '2px solid #A3202F',
+  background: '#FFFFFF',
+  color: '#A3202F',
+  fontWeight: 600,
+  fontSize: 16,
+};
+
 export interface OrderAppViewProps {
+  catalog: Catalog;
+  removedNotice: string;
+  form: CustomerForm;
+  fieldErrors: FormErrors;
+  problem: { message: string; code?: string } | null;
+  sending: boolean;
+  /** Total the customer is about to accept, as shown on the confirm button. */
+  totalAConfirmar: string;
+  onChangeForm: (field: keyof CustomerForm, value: string) => void;
+  onClearErrors: () => void;
   step: StoreStep;
   modo: DeliveryMode;
   lineas: OrderSummaryLine[];
@@ -101,10 +122,19 @@ export interface OrderAppViewProps {
   onOpenComboDetail: (comboId: ComboId) => void;
   onUpdateDetail: (nextDetail: ProductDetailState) => void;
   onAdjustCartItem: (key: string, delta: number) => void;
-  onConfirmOrder: (snapshot: ConfirmedOrderSnapshot) => void;
+  onConfirmOrder: (website: string) => void;
 }
 
 export function OrderAppView({
+  catalog,
+  removedNotice,
+  form,
+  fieldErrors: errors,
+  problem,
+  sending,
+  totalAConfirmar,
+  onChangeForm,
+  onClearErrors,
   step,
   modo,
   lineas,
@@ -124,12 +154,32 @@ export function OrderAppView({
   onAdjustCartItem,
   onConfirmOrder,
 }: OrderAppViewProps) {
-  const [nom, setNom] = useState('');
-  const [tel, setTel] = useState('');
-  const [calle, setCalle] = useState('');
-  const [nota, setNota] = useState('');
-  const [errors, setErrors] = useState<FormErrors>({});
-  const isConfirmingRef = useRef(false);
+  const { nom, tel, calle, nota } = form;
+  const [website, setWebsite] = useState('');
+  const problemRef = useRef<HTMLParagraphElement>(null);
+  const confirmedRef = useRef<HTMLHeadingElement>(null);
+  const closed = !catalog.store.open;
+  // The page can still be the cached one right after closing, so the server answer also blocks.
+  const blocked = lineas.length === 0 || closed || problem?.code === 'store_closed' || sending;
+
+  // Errors and the confirmation take focus, so they are read and seen.
+  useEffect(() => {
+    if (problem) {
+      problemRef.current?.focus();
+    }
+  }, [problem]);
+  useEffect(() => {
+    const first = errors.nom ? 'nom' : errors.tel ? 'tel' : errors.dir ? 'dir' : null;
+    if (first) {
+      document.getElementById(first)?.focus();
+    }
+  }, [errors]);
+  useEffect(() => {
+    if (step === 'listo') {
+      confirmedRef.current?.focus();
+    }
+  }, [step]);
+
 
   const isRetiro = modo === 'r';
   const backButtonLabel =
@@ -150,61 +200,7 @@ export function OrderAppView({
     ? 'Pagás en efectivo cuando lo retirás. Te escribimos por WhatsApp para coordinar el horario.'
     : 'Te escribimos por WhatsApp para coordinar la entrega y el pago.';
 
-  const handleConfirm = () => {
-    if (isConfirmingRef.current || lineas.length === 0) {
-      return;
-    }
 
-    const nextErrors: FormErrors = {};
-    const cleanName = nom.trim();
-    const digitsOnly = tel.replace(/\D/g, '');
-    const cleanAddress = calle.trim();
-
-    if (!cleanName) {
-      nextErrors.nom = 'Decinos tu nombre.';
-    }
-    if (digitsOnly.length < 8) {
-      nextErrors.tel = 'Poné tu WhatsApp con la característica.';
-    }
-    if (modo === 'd' && !cleanAddress) {
-      nextErrors.dir = 'Decinos a dónde lo llevamos.';
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      return;
-    }
-
-    isConfirmingRef.current = true;
-    try {
-      const whatsappUrl = buildOrderWhatsappUrl({
-        customerName: cleanName,
-        customerPhone: tel.trim(),
-        deliveryMode: modo,
-        customerAddress: cleanAddress,
-        customerNote: nota.trim(),
-        lineas,
-        totalFormateado,
-        tieneCombo,
-      });
-
-      const snapshot: ConfirmedOrderSnapshot = {
-        texto: `Gracias, ${cleanName}. Te escribimos por WhatsApp para coordinar ${
-          isRetiro ? 'el retiro.' : 'la entrega.'
-        }`,
-        lineas,
-        total: totalFormateado,
-        notaCombo,
-        whatsappUrl,
-      };
-
-      setErrors({});
-      setNota('');
-      onConfirmOrder(snapshot);
-    } finally {
-      isConfirmingRef.current = false;
-    }
-  };
 
   return (
     <div className="app">
@@ -225,7 +221,7 @@ export function OrderAppView({
             type="button"
             className="b"
             onClick={() => {
-              setErrors({});
+              onClearErrors();
               onBack();
             }}
             style={{
@@ -248,6 +244,21 @@ export function OrderAppView({
 
       <main className="cuerpo">
         <div className={`centro${step === 'carrito' ? ' tapado' : ''}`}>
+          {step !== 'listo' && (closed || removedNotice) && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
+              {closed && (
+                <p role="status" style={ALERT_STYLE}>
+                  {catalog.store.closedMessage}
+                </p>
+              )}
+              {removedNotice && (
+                <p role="status" style={ALERT_STYLE}>
+                  {removedNotice}
+                </p>
+              )}
+            </div>
+          )}
+
           {verMenu && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
               <div
@@ -346,10 +357,10 @@ export function OrderAppView({
               </h2>
 
               <div className="lista">
-                {FLAVORS.map((flavor) => {
+                {Object.values(catalog.flavors).map((flavor) => {
                   const baseQuarterPrice = isRetiro
-                    ? SIZE_PRICES.q.retiro
-                    : SIZE_PRICES.q.delivery;
+                    ? catalog.sizes.q.retiro
+                    : catalog.sizes.q.delivery;
                   return (
                     <button
                       key={flavor.id}
@@ -467,19 +478,22 @@ export function OrderAppView({
 
               <div className="lista">
                 {COMBO_IDS.map((comboId) => {
-                  const combo = COMBOS[comboId];
-                  const potSize: SizeId = comboId === 'sem' ? 'm' : 'q';
+                  const combo = catalog.combos[comboId];
+                  const potSize: SizeId = combo.sizeId;
+                  const onSale = repartosDisponibles(catalog, comboId).length > 0;
                   return (
                     <button
                       key={combo.id}
                       type="button"
                       className="b f-ambar"
                       onClick={() => onOpenComboDetail(combo.id)}
+                      disabled={!onSale}
                       style={{
                         width: '100%',
                         border: 0,
                         textAlign: 'left',
-                        cursor: 'pointer',
+                        cursor: onSale ? 'pointer' : 'default',
+                        opacity: onSale ? 1 : 0.6,
                         color: '#0A1F3A',
                         font: '400 17px/1.35 Inter, sans-serif',
                         borderRadius: 20,
@@ -498,7 +512,7 @@ export function OrderAppView({
                         }}
                       >
                         <img
-                          src={FLAVOR_MAP.choco.pots[potSize]}
+                          src={catalog.flavors.choco.pots[potSize]}
                           alt=""
                           style={{
                             position: 'absolute',
@@ -509,7 +523,7 @@ export function OrderAppView({
                           }}
                         />
                         <img
-                          src={FLAVOR_MAP.cookies.pots[potSize]}
+                          src={catalog.flavors.cookies.pots[potSize]}
                           alt=""
                           style={{
                             position: 'absolute',
@@ -542,7 +556,7 @@ export function OrderAppView({
                           {combo.name}
                         </span>
                         <span style={{ fontSize: 16, lineHeight: 1.4, color: '#27435F' }}>
-                          {combo.storeDescription}
+                          {onSale ? combo.storeDescription : 'No disponible por ahora.'}
                         </span>
                         <span
                           style={{
@@ -571,17 +585,17 @@ export function OrderAppView({
             const cartKey = isHelado
               ? `h|${detail.id}|${detail.tam}`
               : `c|${detail.id}|${detail.ch}`;
-            const parsed = parsearClaveCarrito(cartKey, modo);
-            const flavor = isHelado ? FLAVOR_MAP[detail.id] : null;
-            const combo = !isHelado ? COMBOS[detail.id] : null;
-            const comboPotSize: SizeId = combo?.id === 'sem' ? 'm' : 'q';
+            const parsed = describirClave(catalog, cartKey, modo);
+            const flavor = isHelado ? catalog.flavors[detail.id] : null;
+            const combo = !isHelado ? catalog.combos[detail.id] : null;
+            const comboPotSize: SizeId = combo?.sizeId ?? 'q';
 
             const img1 = isHelado && flavor
               ? flavor.pots[detail.tam]
-              : FLAVOR_MAP.choco.pots[comboPotSize];
+              : catalog.flavors.choco.pots[comboPotSize];
             const img2 = isHelado && flavor
               ? flavor.characterImage
-              : FLAVOR_MAP.cookies.pots[comboPotSize];
+              : catalog.flavors.cookies.pots[comboPotSize];
             const alt1 = `Pote de telgopor con helado de ${
               isHelado && flavor ? flavor.name : 'Chocolate'
             }`;
@@ -660,7 +674,7 @@ export function OrderAppView({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                       <p style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>Tamaño</p>
                       {(['q', 'm'] as const).map((sizeId) => {
-                        const s = SIZE_PRICES[sizeId];
+                        const s = catalog.sizes[sizeId];
                         const isSelected = detail.tam === sizeId;
                         const sizePrice = isRetiro ? s.retiro : s.delivery;
                         return (
@@ -826,6 +840,12 @@ export function OrderAppView({
                     </div>
                   )}
 
+                  {parsed.motivo && (
+                    <p role="status" style={ALERT_STYLE}>
+                      {parsed.motivo}
+                    </p>
+                  )}
+
                   <div
                     style={{
                       display: 'flex',
@@ -887,7 +907,12 @@ export function OrderAppView({
                         onAdjustCartItem(cartKey, detail.n);
                         onNavigateStep('menu');
                       }}
-                      style={{ ...PRIMARY_BTN_STYLE, flex: '1 1 190px' }}
+                      disabled={Boolean(parsed.motivo)}
+                      style={{
+                        ...PRIMARY_BTN_STYLE,
+                        flex: '1 1 190px',
+                        opacity: parsed.motivo ? 0.5 : 1,
+                      }}
                     >
                       <BagIcon />
                       <span>Agregar {pesos(parsed.unitPrice * detail.n)}</span>
@@ -996,16 +1021,16 @@ export function OrderAppView({
                   type="text"
                   autoComplete="name"
                   value={nom}
-                  onChange={(e) => {
-                    setNom(e.target.value);
-                    if (errors.nom) {
-                      setErrors((prev) => ({ ...prev, nom: undefined }));
-                    }
-                  }}
+                  onChange={(e) => onChangeForm('nom', e.target.value)}
+                  maxLength={80}
+                  readOnly={sending}
+                  aria-invalid={Boolean(errors.nom)}
+                  aria-describedby={errors.nom ? 'nom-error' : undefined}
                   style={INPUT_STYLE}
                 />
                 {errors.nom ? (
                   <p
+                    id="nom-error"
                     role="alert"
                     style={{ margin: 0, fontWeight: 600, color: '#A3202F', fontSize: 16 }}
                   >
@@ -1024,16 +1049,16 @@ export function OrderAppView({
                   inputMode="tel"
                   autoComplete="tel"
                   value={tel}
-                  onChange={(e) => {
-                    setTel(e.target.value);
-                    if (errors.tel) {
-                      setErrors((prev) => ({ ...prev, tel: undefined }));
-                    }
-                  }}
+                  onChange={(e) => onChangeForm('tel', e.target.value)}
+                  maxLength={30}
+                  readOnly={sending}
+                  aria-invalid={Boolean(errors.tel)}
+                  aria-describedby={errors.tel ? 'tel-error' : undefined}
                   style={INPUT_STYLE}
                 />
                 {errors.tel ? (
                   <p
+                    id="tel-error"
                     role="alert"
                     style={{ margin: 0, fontWeight: 600, color: '#A3202F', fontSize: 16 }}
                   >
@@ -1052,16 +1077,16 @@ export function OrderAppView({
                     type="text"
                     autoComplete="street-address"
                     value={calle}
-                    onChange={(e) => {
-                      setCalle(e.target.value);
-                      if (errors.dir) {
-                        setErrors((prev) => ({ ...prev, dir: undefined }));
-                      }
-                    }}
+                    onChange={(e) => onChangeForm('calle', e.target.value)}
+                    maxLength={200}
+                    readOnly={sending}
+                    aria-invalid={Boolean(errors.dir)}
+                    aria-describedby={errors.dir ? 'dir-error' : undefined}
                     style={INPUT_STYLE}
                   />
                   {errors.dir ? (
                     <p
+                      id="dir-error"
                       role="alert"
                       style={{ margin: 0, fontWeight: 600, color: '#A3202F', fontSize: 16 }}
                     >
@@ -1079,29 +1104,56 @@ export function OrderAppView({
                   id="nota"
                   type="text"
                   value={nota}
-                  onChange={(e) => setNota(e.target.value)}
+                  onChange={(e) => onChangeForm('nota', e.target.value)}
+                  maxLength={500}
+                  readOnly={sending}
                   style={INPUT_STYLE}
                 />
               </div>
 
               <p style={{ margin: '6px 0 0', color: '#27435F' }}>{textoPago}</p>
 
+              {/* Honeypot: hidden from people, filled by naive bots. */}
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                style={{ position: 'absolute', left: -9999, width: 1, height: 1, opacity: 0 }}
+              />
+
+              {problem && (
+                <p ref={problemRef} role="alert" tabIndex={-1} style={ALERT_STYLE}>
+                  {problem.message}
+                </p>
+              )}
+
               <button
                 type="button"
                 className="b"
-                disabled={lineas.length === 0}
-                onClick={handleConfirm}
+                disabled={blocked}
+                aria-busy={sending}
+                onClick={() => onConfirmOrder(website)}
                 style={{
                   ...PRIMARY_BTN_STYLE,
                   width: '100%',
-                  opacity: lineas.length === 0 ? 0.5 : 1,
+                  opacity: blocked && !sending ? 0.5 : 1,
                 }}
               >
-                <CheckIcon />
-                <span>Confirmar pedido {totalFormateado}</span>
+                {sending ? <span aria-hidden="true" className="spin" /> : <CheckIcon />}
+                <span>{sending ? 'Enviando pedido…' : `Confirmar pedido ${totalAConfirmar}`}</span>
               </button>
+              {closed && (
+                <p role="status" style={{ margin: 0, color: '#27435F' }}>
+                  {catalog.store.closedMessage}
+                </p>
+              )}
             </div>
           )}
+
 
           {verListo && confirmedOrder && (
             <div
@@ -1135,6 +1187,8 @@ export function OrderAppView({
                 }}
               >
                 <h1
+                  ref={confirmedRef}
+                  tabIndex={-1}
                   role="status"
                   style={{
                     margin: 0,
@@ -1150,13 +1204,17 @@ export function OrderAppView({
                   <span style={{ color: '#0A4C86' }}>¡Pedido confirmado!</span>
                 </h1>
 
+                <p style={{ margin: 0, fontWeight: 600, fontSize: 20 }}>
+                  Pedido #{confirmedOrder.numero}
+                </p>
+
                 <p style={{ margin: 0, fontSize: 18, color: '#27435F' }}>
                   {confirmedOrder.texto}
                 </p>
 
                 {confirmedOrder.lineas.map((line) => (
                   <div
-                    key={line.key}
+                    key={`${line.nombre} ${line.det}`}
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
@@ -1309,6 +1367,7 @@ export function OrderAppView({
                             className="b"
                             aria-label={`Quitar uno de ${labelFull}`}
                             onClick={() => onAdjustCartItem(line.key, -1)}
+                            disabled={sending}
                             style={STEPPER_BTN_STYLE}
                           >
                             −
@@ -1327,6 +1386,7 @@ export function OrderAppView({
                             className="b"
                             aria-label={`Sumar uno de ${labelFull}`}
                             onClick={() => onAdjustCartItem(line.key, 1)}
+                            disabled={sending}
                             style={STEPPER_BTN_STYLE}
                           >
                             +
@@ -1373,7 +1433,7 @@ export function OrderAppView({
                         type="button"
                         className="b"
                         onClick={() => {
-                          setErrors({});
+                          onClearErrors();
                           onNavigateStep('datos');
                         }}
                         style={{ ...PRIMARY_BTN_STYLE, width: '100%' }}

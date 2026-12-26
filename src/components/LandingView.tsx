@@ -2,15 +2,13 @@
 
 import React, { useState } from 'react';
 import {
-  COMBOS,
-   ComboId,
+  Catalog,
+  ComboId,
   CONTACT_CONFIG,
-  FLAVORS,
   NUTRITION_CONFIG,
   pesos,
-  SIZE_PRICES,
+  repartosDisponibles,
   SizeId,
-  VOTE_CANDIDATES,
   VoteCandidateId,
 } from '@/config/catalogo';
 import {
@@ -31,6 +29,10 @@ const ACTIVE_BORDER = '#0A1F3A';
 const INACTIVE_BORDER = '#8FC3DF';
 
 export interface LandingViewProps {
+  catalog: Catalog;
+  removedNotice: string;
+  voting: boolean;
+  voteError: string;
   cartCount: number;
   aviso: string;
   onClearAviso: () => void;
@@ -44,6 +46,10 @@ export interface LandingViewProps {
 }
 
 export function LandingView({
+  catalog,
+  removedNotice,
+  voting,
+  voteError,
   cartCount,
   aviso,
   onClearAviso,
@@ -58,18 +64,25 @@ export function LandingView({
   const [selectedFlavorIndex, setSelectedFlavorIndex] = useState<number>(1);
   const [selectedSize, setSelectedSize] = useState<SizeId>('q');
 
-  const activeFlavor = FLAVORS[selectedFlavorIndex] ?? FLAVORS[1];
-  const sizeConfig = SIZE_PRICES[selectedSize];
+  const flavors = Object.values(catalog.flavors);
+  const activeFlavor = flavors[selectedFlavorIndex] ?? flavors[1];
+  const sizeConfig = catalog.sizes[selectedSize];
+  const { deg, sem, club } = catalog.combos;
+  const degOnSale = repartosDisponibles(catalog, 'deg').length > 0;
+  const semOnSale = repartosDisponibles(catalog, 'sem').length > 0;
+  const clubOnSale = repartosDisponibles(catalog, 'club').length > 0;
 
   const selectedCandidate =
-    VOTE_CANDIDATES.find((candidate) => candidate.id === selectedCandidateId) ?? null;
+    catalog.voteCandidates.find((candidate) => candidate.id === selectedCandidateId) ?? null;
   const savedVoteCandidate =
-    VOTE_CANDIDATES.find((candidate) => candidate.id === savedVoteId) ?? null;
+    catalog.voteCandidates.find((candidate) => candidate.id === savedVoteId) ?? null;
   const alreadyVotedCurrent =
     Boolean(selectedCandidate) && selectedCandidateId === savedVoteId;
-  const voteDisabled = !selectedCandidate || alreadyVotedCurrent;
+  const voteDisabled = !selectedCandidate || alreadyVotedCurrent || voting;
 
-  const voteButtonLabel = !selectedCandidate
+  const voteButtonLabel = voting
+    ? 'Guardando tu voto…'
+    : !selectedCandidate
     ? 'Elegí un sabor'
     : alreadyVotedCurrent
       ? 'Ya votaste'
@@ -146,6 +159,17 @@ export function LandingView({
           </button>
         </nav>
       </header>
+
+      {(!catalog.store.open || removedNotice) && (
+        <div role="status" style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px 16px' }}>
+          {!catalog.store.open && (
+            <p style={{ margin: 0, fontWeight: 600, color: '#FFB51F' }}>
+              {catalog.store.closedMessage}
+            </p>
+          )}
+          {removedNotice && <p style={{ margin: 0, color: '#A9E3FF' }}>{removedNotice}</p>}
+        </div>
+      )}
 
       <main>
         <section id="inicio" style={{ position: 'relative', overflow: 'hidden' }}>
@@ -414,7 +438,7 @@ export function LandingView({
                   gap: 12,
                 }}
               >
-                {FLAVORS.map((flavor, idx) => {
+                {flavors.map((flavor, idx) => {
                   const isActive = idx === selectedFlavorIndex;
                   return (
                     <button
@@ -499,7 +523,7 @@ export function LandingView({
                     }}
                   >
                     {(['q', 'm'] as const).map((sizeId) => {
-                      const s = SIZE_PRICES[sizeId];
+                      const s = catalog.sizes[sizeId];
                       const isSizeActive = selectedSize === sizeId;
                       return (
                         <button
@@ -684,8 +708,9 @@ export function LandingView({
                   lineHeight: 1.04,
                 }}
               >
-                <span style={{ color: '#0A4C86' }}>{COMBOS.club.name}.</span> 8 potes de
-                1/4&nbsp;kg por mes, {COMBOS.club.savingsLabel}
+                <span style={{ color: '#0A4C86' }}>{club.name}.</span> {club.potCount} potes de{' '}
+                {club.sizeLabel.replace(' ', '\u00a0')} por mes
+                {club.savingsLabel ? `, ${club.savingsLabel}` : '.'}
               </h2>
               <p style={{ margin: 0, color: '#27435F' }}>
                 Suscripción mensual con entrega semanal. Precio en efectivo.
@@ -724,16 +749,17 @@ export function LandingView({
                   color: '#0A1F3A',
                 }}
               >
-                {pesos(COMBOS.club.price)}
+                {pesos(club.price)}
               </span>
               <button
                 type="button"
                 className="b"
                 onClick={() => onOpenComboDetail('club')}
-                style={PRIMARY_BTN_STYLE}
+                disabled={!clubOnSale}
+                style={{ ...PRIMARY_BTN_STYLE, opacity: clubOnSale ? 1 : 0.5 }}
               >
                 <TrophyIcon />
-                Elegir sabores
+                {clubOnSale ? 'Elegir sabores' : 'No disponible'}
               </button>
             </div>
           </div>
@@ -779,10 +805,11 @@ export function LandingView({
                       lineHeight: 1.06,
                     }}
                   >
-                    <span style={{ color: '#0A1F3A' }}>{COMBOS.deg.name}.</span> 2 potes de 1/4 kg
+                    <span style={{ color: '#0A1F3A' }}>{deg.name}.</span> {deg.potCount} potes de{' '}
+                    {deg.sizeLabel}
                   </h3>
                   <p style={{ margin: 0, color: '#27435F' }}>
-                    Uno de Chocolate y uno de Cookies &amp; Cream. {COMBOS.deg.savingsLabel}
+                    Uno de Chocolate y uno de Cookies &amp; Cream. {deg.savingsLabel}
                   </p>
                 </div>
                 <span style={{ position: 'relative', flex: 'none', width: 168, height: 128 }}>
@@ -819,7 +846,7 @@ export function LandingView({
                     fontSize: 40,
                   }}
                 >
-                  {pesos(COMBOS.deg.price)}
+                  {pesos(deg.price)}
                 </span>
                 <button
                   type="button"
@@ -827,10 +854,11 @@ export function LandingView({
                   onClick={() =>
                     onAddCartItem('c|deg|1', 1, 'Sumaste el Pack Degustación.')
                   }
-                  style={PRIMARY_BTN_STYLE}
+                  disabled={!degOnSale}
+                  style={{ ...PRIMARY_BTN_STYLE, opacity: degOnSale ? 1 : 0.5 }}
                 >
                   <GiftIcon />
-                  Sumar pack
+                  {degOnSale ? 'Sumar pack' : 'No disponible'}
                 </button>
               </div>
             </div>
@@ -869,10 +897,11 @@ export function LandingView({
                       lineHeight: 1.06,
                     }}
                   >
-                    <span style={{ color: '#0A1F3A' }}>{COMBOS.sem.name}.</span> 2 potes de 1/2 kg
+                    <span style={{ color: '#0A1F3A' }}>{sem.name}.</span> {sem.potCount} potes de{' '}
+                    {sem.sizeLabel}
                   </h3>
                   <p style={{ margin: 0, color: '#27435F' }}>
-                    Elegís los sabores que quieras. {COMBOS.sem.savingsLabel}
+                    Elegís los sabores que quieras. {sem.savingsLabel}
                   </p>
                 </div>
                 <span style={{ position: 'relative', flex: 'none', width: 168, height: 128 }}>
@@ -909,16 +938,17 @@ export function LandingView({
                     fontSize: 40,
                   }}
                 >
-                  {pesos(COMBOS.sem.price)}
+                  {pesos(sem.price)}
                 </span>
                 <button
                   type="button"
                   className="b"
                   onClick={() => onOpenComboDetail('sem')}
-                  style={PRIMARY_BTN_STYLE}
+                  disabled={!semOnSale}
+                  style={{ ...PRIMARY_BTN_STYLE, opacity: semOnSale ? 1 : 0.5 }}
                 >
                   <GiftIcon />
-                  Elegir sabores
+                  {semOnSale ? 'Elegir sabores' : 'No disponible'}
                 </button>
               </div>
             </div>
@@ -999,7 +1029,7 @@ export function LandingView({
                 gap: 14,
               }}
             >
-              {VOTE_CANDIDATES.map((candidate) => {
+              {catalog.voteCandidates.map((candidate) => {
                 const isSelected = candidate.id === selectedCandidateId;
                 return (
                   <button
@@ -1079,6 +1109,11 @@ export function LandingView({
               <p role="status" style={{ margin: 0, fontSize: 18, color: '#27435F' }}>
                 {voteStatusLabel}
               </p>
+              {voteError && (
+                <p role="alert" style={{ margin: 0, fontWeight: 600, color: '#A3202F' }}>
+                  {voteError}
+                </p>
+              )}
             </div>
           </div>
         </section>

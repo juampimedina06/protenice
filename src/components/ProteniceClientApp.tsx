@@ -1,24 +1,38 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
+  buildOrderWhatsappUrl,
   calcularResumenPedido,
   CartMap,
-  COMBOS,
+  Catalog,
   ComboId,
   DeliveryMode,
-  FLAVOR_MAP,
   FlavorId,
   isDeliveryMode,
   isVoteCandidateId,
   MAX_LINE_QUANTITY,
   pesos,
-  sanitizeStoredCart,
+  repartosDisponibles,
+  revisarCarrito,
   VoteCandidateId,
 } from '@/config/catalogo';
+import {
+  Attempt,
+  attemptFor,
+  CustomerForm,
+  DRAFT_KEY,
+  EMPTY_FORM,
+  fingerprint,
+  parseDraft,
+  sendOrder,
+  sendVote,
+} from '@/lib/checkout';
 import { LandingView } from './LandingView';
 import {
   ConfirmedOrderSnapshot,
+  FormErrors,
   OrderAppView,
   ProductDetailState,
   StoreStep,
@@ -26,11 +40,20 @@ import {
 
 const STORAGE_CART_KEY = 'protenice_carrito_v1';
 const STORAGE_MODE_KEY = 'protenice_modo_v1';
-const STORAGE_VOTE_KEY = 'protenice_voto_v1';
+/** Only holds votes the server accepted; v1 was local only and just preselects. */
+const STORAGE_VOTE_KEY = 'protenice_voto_v2';
+const OLD_VOTE_KEY = 'protenice_voto_v1';
+
+const FIELD_BY_CODE: Record<string, keyof FormErrors> = {
+  invalid_name: 'nom',
+  invalid_phone: 'tel',
+  invalid_address: 'dir',
+};
 
 type AppView = 'inicio' | StoreStep;
 
-export function ProteniceClientApp() {
+export function ProteniceClientApp({ catalog }: { catalog: Catalog }) {
+  const router = useRouter();
   const [view, setView] = useState<AppView>('inicio');
   const [datosOrigin, setDatosOrigin] = useState<'menu' | 'carrito'>('menu');
   const [cart, setCart] = useState<CartMap>({});
@@ -44,13 +67,31 @@ export function ProteniceClientApp() {
     useState<VoteCandidateId | null>(null);
   const [savedVoteId, setSavedVoteId] = useState<VoteCandidateId | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [removedNotice, setRemovedNotice] = useState('');
+  const [form, setForm] = useState<CustomerForm>(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
+  const [problem, setProblem] = useState<{ message: string; code?: string } | null>(null);
+  const [quote, setQuote] = useState<{ fingerprint: string; total: number } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [voting, setVoting] = useState(false);
+  const [voteError, setVoteError] = useState('');
+  const sendingRef = useRef(false);
+  const attemptRef = useRef<Attempt | null>(null);
 
   useEffect(() => {
     try {
       const rawCart = window.localStorage.getItem(STORAGE_CART_KEY);
       if (rawCart) {
-        setCart(sanitizeStoredCart(JSON.parse(rawCart)));
+        // Checked against the catalog by the effect below, which also reports removals.
+        const stored: unknown = JSON.parse(rawCart);
+        if (stored && typeof stored === 'object') {
+          setCart(stored as CartMap);
+        }
       }
+
+      const draft = parseDraft(window.localStorage.getItem(DRAFT_KEY));
+      setForm(draft.form);
+      attemptRef.current = draft.attempt;
 
       const rawMode = window.localStorage.getItem(STORAGE_MODE_KEY);
       if (isDeliveryMode(rawMode)) {
@@ -61,6 +102,11 @@ export function ProteniceClientApp() {
       if (isVoteCandidateId(rawVote)) {
         setSavedVoteId(rawVote);
         setSelectedCandidateId(rawVote);
+      } else {
+        const oldVote = window.localStorage.getItem(OLD_VOTE_KEY);
+        if (isVoteCandidateId(oldVote)) {
+          setSelectedCandidateId(oldVote);
+        }
       }
     } catch {
       // Ignore storage access or JSON parse errors in private/restricted browsers.
@@ -68,6 +114,39 @@ export function ProteniceClientApp() {
       setHydrated(true);
     }
   }, []);
+
+  // A stored or open cart can hold products that are no longer on sale.
+  useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+    const checked = revisarCarrito(catalog, cart);
+    if (Object.keys(checked.cart).length !== Object.keys(cart).length) {
+      setCart(checked.cart);
+      if (checked.quitados.length > 0) {
+        setRemovedNotice(
+          `Sacamos de tu pedido lo que ya no está disponible: ${checked.quitados.join(', ')}.`
+        );
+      }
+    }
+  }, [catalog, cart, hydrated]);
+
+  const persistDraft = useCallback((nextForm: CustomerForm) => {
+    try {
+      window.localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ form: nextForm, attempt: attemptRef.current })
+      );
+    } catch {
+      // Without storage a retry still works until the page is reloaded.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (hydrated) {
+      persistDraft(form);
+    }
+  }, [form, hydrated, persistDraft]);
 
   useEffect(() => {
     if (!hydrated) {
@@ -103,29 +182,30 @@ export function ProteniceClientApp() {
   }, [savedVoteId, hydrated]);
 
   const summary = useMemo(() => {
-    if (Object.keys(cart).length === 0) {
-      return {
-        lineas: [],
-        cantidad: 0,
-        total: 0,
-        totalFormateado: pesos(0),
-        tieneCombo: false,
-        notaCombo: false,
-      };
+    const empty = {
+      lineas: [],
+      cantidad: 0,
+      total: 0,
+      totalFormateado: pesos(0),
+      tieneCombo: false,
+      notaCombo: false,
+    };
+    const { cart: valid } = revisarCarrito(catalog, cart);
+    if (Object.keys(valid).length === 0) {
+      return empty;
     }
     try {
-      return calcularResumenPedido(cart, modo);
+      return calcularResumenPedido(catalog, valid, modo);
     } catch {
-      return {
-        lineas: [],
-        cantidad: 0,
-        total: 0,
-        totalFormateado: pesos(0),
-        tieneCombo: false,
-        notaCombo: false,
-      };
+      return empty;
     }
-  }, [cart, modo]);
+  }, [catalog, cart, modo]);
+
+  const currentFingerprint = fingerprint(cart, modo, form);
+  // After a price change, confirm against the total the server answered with.
+  const expectedTotal =
+    quote?.fingerprint === currentFingerprint ? quote.total : summary.total;
+
 
   const navigateTo = useCallback((nextView: AppView) => {
     setAviso('');
@@ -153,7 +233,7 @@ export function ProteniceClientApp() {
 
   const openFlavorDetail = useCallback(
     (flavorId: FlavorId) => {
-      if (!FLAVOR_MAP[flavorId].available) {
+      if (!catalog.flavors[flavorId].available) {
         return;
       }
       setDetail({
@@ -164,21 +244,25 @@ export function ProteniceClientApp() {
       });
       navigateTo('ficha');
     },
-    [navigateTo]
+    [catalog, navigateTo]
   );
 
   const openComboDetail = useCallback(
     (comboId: ComboId) => {
-      const combo = COMBOS[comboId];
+      const half = catalog.combos[comboId].potCount / 2;
+      const splits = repartosDisponibles(catalog, comboId);
+      if (splits.length === 0) {
+        return;
+      }
       setDetail({
         kind: 'c',
         id: comboId,
-        ch: combo.allowMix ? combo.potCount / 2 : 1,
+        ch: splits.includes(half) ? half : splits[0],
         n: 1,
       });
       navigateTo('ficha');
     },
-    [navigateTo]
+    [catalog, navigateTo]
   );
 
   const handleStoreStepNavigation = useCallback(
@@ -209,22 +293,135 @@ export function ProteniceClientApp() {
     navigateTo('inicio');
   }, [datosOrigin, navigateTo, view]);
 
-  const handleConfirmOrder = useCallback(
-    (snapshot: ConfirmedOrderSnapshot) => {
-      setConfirmedOrder(snapshot);
-      setCart({});
-      setDetail(null);
-      navigateTo('listo');
-    },
-    [navigateTo]
-  );
+  const changeForm = useCallback((field: keyof CustomerForm, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setFieldErrors((prev) => ({ ...prev, [field === 'calle' ? 'dir' : field]: undefined }));
+  }, []);
 
-  const handleConfirmVote = useCallback(() => {
-    if (!selectedCandidateId) {
+  const handleConfirmOrder = async (website: string) => {
+    if (sendingRef.current || summary.lineas.length === 0 || !catalog.store.open) {
       return;
     }
-    setSavedVoteId(selectedCandidateId);
-  }, [selectedCandidateId]);
+
+    const name = form.nom.trim();
+    const address = form.calle.trim();
+    const errors: FormErrors = {};
+    if (!name) {
+      errors.nom = 'Decinos tu nombre.';
+    } else if (name.length < 2) {
+      errors.nom = 'El nombre tiene que tener al menos 2 letras.';
+    }
+    if (form.tel.replace(/\D/g, '').length < 8) {
+      errors.tel = 'Poné tu WhatsApp con la característica.';
+    }
+    if (modo === 'd' && !address) {
+      errors.dir = 'Decinos a dónde lo llevamos.';
+    } else if (modo === 'd' && address.length < 5) {
+      errors.dir = 'Poné la dirección completa, con calle y número.';
+    }
+    setFieldErrors(errors);
+    setProblem(null);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
+    sendingRef.current = true;
+    setSending(true);
+    attemptRef.current = attemptFor(attemptRef.current, currentFingerprint);
+    persistDraft(form);
+
+    const result = await sendOrder({
+      idempotencyKey: attemptRef.current.key,
+      name,
+      phone: form.tel.trim(),
+      mode: modo,
+      address: modo === 'd' ? address : '',
+      note: form.nota.trim(),
+      items: cart,
+      expectedTotal,
+      website,
+    });
+
+    sendingRef.current = false;
+    setSending(false);
+
+    if (result.kind === 'ok') {
+      const { order } = result;
+      const notaCombo = order.shippingCost === null;
+      const total = pesos(order.total);
+      setConfirmedOrder({
+        numero: order.number,
+        texto: `Gracias, ${name}. Te escribimos por WhatsApp para coordinar ${
+          modo === 'r' ? 'el retiro.' : 'la entrega.'
+        }`,
+        lineas: order.lines,
+        total,
+        notaCombo,
+        whatsappUrl: buildOrderWhatsappUrl({
+          orderNumber: order.number,
+          customerName: name,
+          customerPhone: form.tel.trim(),
+          deliveryMode: modo,
+          customerAddress: address,
+          customerNote: form.nota.trim(),
+          lineas: order.lines,
+          totalFormateado: total,
+          tieneCombo: notaCombo,
+        }),
+      });
+      attemptRef.current = null;
+      setForm((prev) => ({ ...prev, nota: '' }));
+      setCart({});
+      setQuote(null);
+      setRemovedNotice('');
+      setDetail(null);
+      navigateTo('listo');
+      return;
+    }
+
+    if (result.kind === 'price_changed') {
+      setQuote({ fingerprint: currentFingerprint, total: result.total });
+      setProblem({
+        message: `Los precios cambiaron y todavía no guardamos tu pedido. El total ahora es ${pesos(
+          result.total
+        )}. Revisalo y confirmá de nuevo.`,
+      });
+      router.refresh();
+      return;
+    }
+
+    if (result.kind === 'rejected') {
+      const field = FIELD_BY_CODE[result.code];
+      if (field) {
+        setFieldErrors({ [field]: result.message });
+      } else {
+        setProblem({ message: result.message, code: result.code });
+      }
+      router.refresh();
+      return;
+    }
+
+    setProblem({
+      message:
+        'No pudimos confirmar tu pedido. Tu carrito y tus datos siguen acá: revisá la conexión y tocá confirmar otra vez. Si no cambiás nada, no se duplica.',
+    });
+  };
+
+  const handleConfirmVote = useCallback(async () => {
+    if (!selectedCandidateId || voting) {
+      return;
+    }
+    setVoting(true);
+    setVoteError('');
+    const error = await sendVote(selectedCandidateId);
+    setVoting(false);
+    if (error) {
+      setVoteError(error);
+    } else {
+      setSavedVoteId(selectedCandidateId);
+    }
+  }, [selectedCandidateId, voting]);
+
 
   return (
     <div
@@ -239,6 +436,10 @@ export function ProteniceClientApp() {
     >
       {view === 'inicio' ? (
         <LandingView
+          catalog={catalog}
+          removedNotice={removedNotice}
+          voting={voting}
+          voteError={voteError}
           cartCount={summary.cantidad}
           aviso={aviso}
           onClearAviso={() => setAviso('')}
@@ -247,21 +448,39 @@ export function ProteniceClientApp() {
           onAddCartItem={adjustCartItem}
           selectedCandidateId={selectedCandidateId}
           savedVoteId={savedVoteId}
-          onSelectCandidate={setSelectedCandidateId}
+          onSelectCandidate={(candidateId) => {
+            setVoteError('');
+            setSelectedCandidateId(candidateId);
+          }}
           onConfirmVote={handleConfirmVote}
         />
       ) : (
         <OrderAppView
+          catalog={catalog}
+          removedNotice={removedNotice}
+          form={form}
+          fieldErrors={fieldErrors}
+          problem={problem}
+          sending={sending}
+          onChangeForm={changeForm}
+          onClearErrors={() => {
+            setFieldErrors({});
+            setProblem(null);
+          }}
           step={view}
           modo={modo}
           lineas={summary.lineas}
           cantidad={summary.cantidad}
           totalFormateado={summary.totalFormateado}
+          totalAConfirmar={pesos(expectedTotal)}
           tieneCombo={summary.tieneCombo}
           notaCombo={summary.notaCombo}
           detail={detail}
           confirmedOrder={confirmedOrder}
-          onChangeMode={setModo}
+          onChangeMode={(nextMode) => {
+            setProblem(null);
+            setModo(nextMode);
+          }}
           onNavigateStep={handleStoreStepNavigation}
           onBack={handleStoreBack}
           onExitToLanding={() => navigateTo('inicio')}

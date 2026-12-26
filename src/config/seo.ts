@@ -1,4 +1,4 @@
-import { COMBOS, COMBO_IDS, CONTACT_CONFIG, FLAVORS, SIZE_PRICES } from './catalogo';
+import { COMBO_IDS, CONTACT_CONFIG, repartosDisponibles, type Catalog } from './catalogo';
 
 export const SITE_URL = 'https://protenice.com.ar';
 export const SITE_NAME = 'PROTENICE';
@@ -49,18 +49,19 @@ function arsOffer(name: string, price: number, description?: string) {
 }
 
 /** schema.org structured data so Google understands this is a local ice cream shop. */
-export function buildJsonLd() {
-  const flavorOffers = FLAVORS.filter((f) => f.available).flatMap((flavor) =>
-    (['q', 'm'] as const).map((sizeId) =>
-      arsOffer(
-        `Helado proteico ${flavor.name} ${SIZE_PRICES[sizeId].label}`,
-        SIZE_PRICES[sizeId].retiro,
-        `${flavor.description} ${SIZE_PRICES[sizeId].proteinLabel}. Precio con retiro en puerta, efectivo.`,
-      ),
-    ),
+export function buildJsonLd(catalog: Catalog) {
+  const flavorOffers = Object.values(catalog.flavors).filter((f) => f.available).flatMap((flavor) =>
+    (['q', 'm'] as const).map((sizeId) => {
+      const size = catalog.sizes[sizeId];
+      return arsOffer(
+        `Helado proteico ${flavor.name} ${size.label}`,
+        size.retiro,
+        `${flavor.description} ${size.proteinLabel}. Precio con retiro en puerta, efectivo.`,
+      );
+    }),
   );
-  const comboOffers = COMBO_IDS.map((id) =>
-    arsOffer(COMBOS[id].name, COMBOS[id].price, COMBOS[id].storeDescription),
+  const comboOffers = COMBO_IDS.filter((id) => repartosDisponibles(catalog, id).length > 0).map((id) =>
+    arsOffer(catalog.combos[id].name, catalog.combos[id].price, catalog.combos[id].storeDescription),
   );
 
   return {

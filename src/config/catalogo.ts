@@ -38,12 +38,22 @@ export interface ComboConfig {
   storeDescription: string;
   fixedDetail?: string;
   savingsLabel: string;
+  available: boolean;
 }
 
 export interface VoteCandidateConfig {
   id: VoteCandidateId;
   name: string;
   image: string;
+}
+
+/** Everything the storefront sells and shows. Supabase owns prices, names and availability. */
+export interface Catalog {
+  flavors: Record<FlavorId, FlavorConfig>;
+  sizes: Record<SizeId, SizePriceConfig>;
+  combos: Record<ComboId, ComboConfig>;
+  voteCandidates: readonly VoteCandidateConfig[];
+  store: { open: boolean; closedMessage: string };
 }
 
 export interface ParsedCartLine {
@@ -55,6 +65,8 @@ export interface ParsedCartLine {
   pote: string;
   unitPrice: number;
   isCombo: boolean;
+  /** Why it cannot be bought right now, or null. */
+  motivo: string | null;
 }
 
 export interface OrderSummaryLine {
@@ -80,12 +92,13 @@ export interface OrderCalculationResult {
 }
 
 export interface BuildOrderWhatsappUrlParams {
+  orderNumber?: number;
   customerName: string;
   customerPhone: string;
   deliveryMode: DeliveryMode;
   customerAddress?: string;
   customerNote?: string;
-  lineas: OrderSummaryLine[];
+  lineas: readonly { n: number; nombre: string; det: string; precio: string | null }[];
   totalFormateado: string;
   tieneCombo: boolean;
 }
@@ -193,7 +206,7 @@ export const FLAVORS: readonly FlavorConfig[] = [
   },
 ] as const;
 
-export const FLAVOR_MAP: Record<FlavorId, FlavorConfig> = {
+const FLAVOR_MAP: Record<FlavorId, FlavorConfig> = {
   choco: FLAVORS[0],
   cookies: FLAVORS[1],
   frutilla: FLAVORS[2],
@@ -203,7 +216,7 @@ export const FLAVOR_MAP: Record<FlavorId, FlavorConfig> = {
  * Combo packs in ARS integers.
  * Combos keep cash pickup pricing; delivery shipping for combos is coordinated separately via WhatsApp.
  */
-export const COMBOS: Record<ComboId, ComboConfig> = {
+const COMBO_BASE: Record<ComboId, Omit<ComboConfig, 'savingsLabel' | 'available'>> = {
   deg: {
     id: 'deg',
     name: 'Pack Degustación',
@@ -214,7 +227,6 @@ export const COMBOS: Record<ComboId, ComboConfig> = {
     allowMix: false,
     storeDescription: '2 potes de 1/4 kg, uno de cada sabor.',
     fixedDetail: '1 Chocolate y 1 Cookies & Cream, 1/4 kg',
-    savingsLabel: 'Ahorrás $1.920.',
   },
   sem: {
     id: 'sem',
@@ -225,7 +237,6 @@ export const COMBOS: Record<ComboId, ComboConfig> = {
     potCount: 2,
     allowMix: true,
     storeDescription: '2 potes de 1/2 kg con los sabores que quieras.',
-    savingsLabel: 'Ahorrás $3.040.',
   },
   club: {
     id: 'club',
@@ -236,11 +247,23 @@ export const COMBOS: Record<ComboId, ComboConfig> = {
     potCount: 8,
     allowMix: true,
     storeDescription: '8 potes de 1/4 kg por mes, con entrega semanal.',
-    savingsLabel: 'ahorrás $7.480',
   },
 };
 
 export const COMBO_IDS: readonly ComboId[] = ['deg', 'sem', 'club'] as const;
+
+/** Adds the "you save" copy, computed against buying the same pots one by one. */
+export function conAhorro(
+  combo: Omit<ComboConfig, 'savingsLabel'>,
+  sizes: Record<SizeId, SizePriceConfig>
+): ComboConfig {
+  const saved = sizes[combo.sizeId].retiro * combo.potCount - combo.price;
+  let savingsLabel = '';
+  if (saved > 0) {
+    savingsLabel = combo.id === 'club' ? `ahorrás ${pesos(saved)}` : `Ahorrás ${pesos(saved)}.`;
+  }
+  return { ...combo, savingsLabel };
+}
 
 export const VOTE_CANDIDATES: readonly VoteCandidateConfig[] = [
   {
@@ -268,6 +291,8 @@ export const VOTE_CANDIDATES: readonly VoteCandidateConfig[] = [
 export const MAX_LINE_QUANTITY = 50;
 export const MAX_CART_ITEMS = 200;
 
+export const DEFAULT_CLOSED_MESSAGE = 'Por ahora no estamos tomando pedidos.';
+
 export function isDeliveryMode(value: unknown): value is DeliveryMode {
   return value === 'r' || value === 'd';
 }
@@ -285,11 +310,48 @@ export function pesos(amount: number): string {
   return rounded < 0 ? `-$${absFormatted}` : `$${absFormatted}`;
 }
 
+/** Used when Supabase cannot be read, so the page still renders. Never used to charge. */
+export const FALLBACK_CATALOG: Catalog = {
+  flavors: FLAVOR_MAP,
+  sizes: SIZE_PRICES,
+  combos: {
+    deg: conAhorro({ ...COMBO_BASE.deg, available: true }, SIZE_PRICES),
+    sem: conAhorro({ ...COMBO_BASE.sem, available: true }, SIZE_PRICES),
+    club: conAhorro({ ...COMBO_BASE.club, available: true }, SIZE_PRICES),
+  },
+  voteCandidates: VOTE_CANDIDATES,
+  store: { open: true, closedMessage: DEFAULT_CLOSED_MESSAGE },
+};
+
+function motivoDeSabor(catalog: Catalog, id: FlavorId): string | null {
+  const flavor = catalog.flavors[id];
+  return flavor.available ? null : `${flavor.name} todavía no está a la venta.`;
+}
+
+function motivoDeCombo(catalog: Catalog, combo: ComboConfig, ch: number): string | null {
+  if (!combo.available) {
+    return `${combo.name} no está disponible por ahora.`;
+  }
+  return (
+    (ch > 0 ? motivoDeSabor(catalog, 'choco') : null) ??
+    (ch < combo.potCount ? motivoDeSabor(catalog, 'cookies') : null)
+  );
+}
+
+/** Chocolate counts of a combo that can be bought right now; the other pots are Cookies & Cream. */
+export function repartosDisponibles(catalog: Catalog, comboId: ComboId): number[] {
+  const combo = catalog.combos[comboId];
+  const all = combo.allowMix
+    ? Array.from({ length: combo.potCount + 1 }, (_, i) => i)
+    : [combo.potCount / 2];
+  return all.filter((ch) => !motivoDeCombo(catalog, combo, ch));
+}
+
 /**
- * Parses and validates a single cart key ('h|<flavor>|<size>' or 'c|<combo>|<chocolateCount>').
- * Rejects unavailable flavors ('frutilla'), unknown IDs, or invalid combo splits.
+ * Reads a cart key ('h|<flavor>|<size>' or 'c|<combo>|<chocolateCount>') against the catalog.
+ * Throws for unknown or malformed keys; unavailability is reported in `motivo`.
  */
-export function parsearClaveCarrito(key: string, modo: DeliveryMode): ParsedCartLine {
+export function describirClave(catalog: Catalog, key: string, modo: DeliveryMode): ParsedCartLine {
   if (typeof key !== 'string' || !isDeliveryMode(modo)) {
     throw new CatalogValidationError('Clave de carrito o modo de entrega inválido.');
   }
@@ -302,18 +364,14 @@ export function parsearClaveCarrito(key: string, modo: DeliveryMode): ParsedCart
   const [kind, rawId, rawVariant] = parts;
 
   if (kind === 'h') {
-    if (!Object.prototype.hasOwnProperty.call(FLAVOR_MAP, rawId)) {
+    if (!Object.prototype.hasOwnProperty.call(catalog.flavors, rawId)) {
       throw new CatalogValidationError('Sabor desconocido.');
     }
-    const flavor = FLAVOR_MAP[rawId as FlavorId];
-    if (!flavor.available) {
-      throw new CatalogValidationError(`${flavor.name} todavía no está a la venta.`);
-    }
-    if (!Object.prototype.hasOwnProperty.call(SIZE_PRICES, rawVariant)) {
+    const flavor = catalog.flavors[rawId as FlavorId];
+    if (!Object.prototype.hasOwnProperty.call(catalog.sizes, rawVariant)) {
       throw new CatalogValidationError('Tamaño de pote inválido.');
     }
-    const size = SIZE_PRICES[rawVariant as SizeId];
-    const unitPrice = modo === 'r' ? size.retiro : size.delivery;
+    const size = catalog.sizes[rawVariant as SizeId];
 
     return {
       key,
@@ -322,33 +380,33 @@ export function parsearClaveCarrito(key: string, modo: DeliveryMode): ParsedCart
       nombre: flavor.name,
       det: size.label,
       pote: flavor.pots[size.id],
-      unitPrice,
+      unitPrice: modo === 'r' ? size.retiro : size.delivery,
       isCombo: false,
+      motivo: motivoDeSabor(catalog, flavor.id),
     };
   }
 
   if (kind === 'c') {
-    if (!Object.prototype.hasOwnProperty.call(COMBOS, rawId)) {
+    if (!Object.prototype.hasOwnProperty.call(catalog.combos, rawId)) {
       throw new CatalogValidationError('Combo desconocido.');
     }
-    const combo = COMBOS[rawId as ComboId];
-    if (!/^\d+$/.test(rawVariant)) {
+    const combo = catalog.combos[rawId as ComboId];
+    if (!/^(0|[1-9]\d?)$/.test(rawVariant)) {
       throw new CatalogValidationError('Reparto de sabores inválido en el combo.');
     }
     const ch = Number(rawVariant);
-    if (!Number.isInteger(ch) || ch < 0 || ch > combo.potCount) {
+    if (ch > combo.potCount) {
       throw new CatalogValidationError('La cantidad de potes del combo no coincide.');
     }
-    if (!combo.allowMix && ch !== 1) {
-      throw new CatalogValidationError('El Pack Degustación lleva 1 Chocolate y 1 Cookies & Cream.');
+    if (!combo.allowMix && ch !== combo.potCount / 2) {
+      throw new CatalogValidationError(`El ${combo.name} lleva 1 Chocolate y 1 Cookies & Cream.`);
     }
 
     const co = combo.potCount - ch;
     const det = combo.allowMix
       ? `${[ch ? `${ch} Chocolate` : '', co ? `${co} Cookies & Cream` : ''].filter(Boolean).join(' y ')}, ${combo.sizeLabel}`
       : (combo.fixedDetail ?? '');
-    const potSize: SizeId = combo.id === 'sem' ? 'm' : 'q';
-    const pote = (ch > 0 ? FLAVOR_MAP.choco : FLAVOR_MAP.cookies).pots[potSize];
+    const pote = catalog.flavors[ch > 0 ? 'choco' : 'cookies'].pots[combo.sizeId];
 
     return {
       key,
@@ -359,16 +417,32 @@ export function parsearClaveCarrito(key: string, modo: DeliveryMode): ParsedCart
       pote,
       unitPrice: combo.price,
       isCombo: true,
+      motivo: motivoDeCombo(catalog, combo, ch),
     };
   }
 
   throw new CatalogValidationError('Tipo de producto desconocido.');
 }
 
+/** Like `describirClave`, but also rejects what cannot be bought right now. */
+export function parsearClaveCarrito(catalog: Catalog, key: string, modo: DeliveryMode): ParsedCartLine {
+  const line = describirClave(catalog, key, modo);
+  if (line.motivo) {
+    throw new CatalogValidationError(line.motivo);
+  }
+  return line;
+}
+
 /**
- * Pure pricing engine that computes itemized lines, quantities, and totals from centralized catalog prices.
+ * Pure pricing engine that computes itemized lines, quantities, and totals from catalog prices.
+ * With `incluirNoDisponibles` it also prices what is sold out, so the server can name it.
  */
-export function calcularResumenPedido(cart: unknown, modo: unknown): OrderCalculationResult {
+export function calcularResumenPedido(
+  catalog: Catalog,
+  cart: unknown,
+  modo: unknown,
+  incluirNoDisponibles = false
+): OrderCalculationResult {
   if (!isDeliveryMode(modo)) {
     throw new CatalogValidationError('Elegí retiro o delivery.');
   }
@@ -385,6 +459,7 @@ export function calcularResumenPedido(cart: unknown, modo: unknown): OrderCalcul
   let total = 0;
   let cantidad = 0;
   let tieneCombo = false;
+  const leer = incluirNoDisponibles ? describirClave : parsearClaveCarrito;
 
   for (const [key, rawQty] of entries) {
     if (
@@ -396,7 +471,7 @@ export function calcularResumenPedido(cart: unknown, modo: unknown): OrderCalcul
       throw new CatalogValidationError('Cantidad de producto inválida.');
     }
 
-    const parsed = parsearClaveCarrito(key, modo);
+    const parsed = leer(catalog, key, modo);
     const lineTotal = parsed.unitPrice * rawQty;
     total += lineTotal;
     cantidad += rawQty;
@@ -433,13 +508,15 @@ export function calcularResumenPedido(cart: unknown, modo: unknown): OrderCalcul
 }
 
 /**
- * Sanitizes a stored CartMap loaded from localStorage, dropping any invalid or discontinued entries.
+ * Sanitizes a stored CartMap, dropping invalid or unavailable entries. `quitados` names the
+ * products that were dropped because they are no longer on sale, to tell the customer.
  */
-export function sanitizeStoredCart(raw: unknown): CartMap {
+export function revisarCarrito(catalog: Catalog, raw: unknown): { cart: CartMap; quitados: string[] } {
+  const cart: CartMap = {};
+  const quitados: string[] = [];
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return {};
+    return { cart, quitados };
   }
-  const clean: CartMap = {};
   for (const [key, rawQty] of Object.entries(raw as Record<string, unknown>)) {
     if (
       typeof rawQty === 'number' &&
@@ -448,14 +525,22 @@ export function sanitizeStoredCart(raw: unknown): CartMap {
       rawQty <= MAX_LINE_QUANTITY
     ) {
       try {
-        parsearClaveCarrito(key, 'r');
-        clean[key] = rawQty;
+        const line = describirClave(catalog, key, 'r');
+        if (line.motivo) {
+          quitados.push(`${line.nombre} (${line.det})`);
+        } else {
+          cart[key] = rawQty;
+        }
       } catch {
         // Ignore stale or invalid cart keys stored in browser localStorage.
       }
     }
   }
-  return clean;
+  return { cart, quitados };
+}
+
+export function sanitizeStoredCart(catalog: Catalog, raw: unknown): CartMap {
+  return revisarCarrito(catalog, raw).cart;
 }
 
 /**
@@ -473,11 +558,13 @@ export function buildOrderWhatsappUrl(params: BuildOrderWhatsappUrlParams): stri
       : `Entrega: Delivery (${cleanAddress}, ${CONTACT_CONFIG.cityLabel})`;
 
   const itemLines = params.lineas.map(
-    (line) => `- ${line.n} x ${line.nombre} (${line.det}): ${line.precio}`
+    (line) => `- ${line.n} x ${line.nombre} (${line.det})${line.precio ? `: ${line.precio}` : ''}`
   );
 
   const messageParts = [
-    'Hola PROTENICE! Quiero hacer un pedido:',
+    params.orderNumber
+      ? `Hola PROTENICE! Hice el pedido #${params.orderNumber}:`
+      : 'Hola PROTENICE! Quiero hacer un pedido:',
     `Nombre: ${cleanName}`,
     `WhatsApp: ${cleanPhone}`,
     deliveryLine,

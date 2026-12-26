@@ -6,14 +6,16 @@ import {
   buildOrderWhatsappUrl,
   calcularResumenPedido,
   CatalogValidationError,
-  COMBOS,
   CONTACT_CONFIG,
+  FALLBACK_CATALOG,
   parsearClaveCarrito,
   pesos,
   sanitizeStoredCart,
-  SIZE_PRICES,
   VOTE_CANDIDATES,
 } from '../src/config/catalogo';
+
+const CATALOG = FALLBACK_CATALOG;
+const { sizes: SIZE_PRICES, combos: COMBOS } = CATALOG;
 
 describe('PROTENICE catalog pricing & order engine', () => {
   it('matches the mandatory control calculation for retiro ($33.840) and delivery ($45.360)', () => {
@@ -22,14 +24,14 @@ describe('PROTENICE catalog pricing & order engine', () => {
       'h|choco|q': 2,
     };
 
-    const retiroSummary = calcularResumenPedido(controlCart, 'r');
+    const retiroSummary = calcularResumenPedido(CATALOG, controlCart, 'r');
     assert.equal(retiroSummary.total, 33840);
     assert.equal(retiroSummary.totalFormateado, '$33.840');
     assert.equal(retiroSummary.cantidad, 3);
     assert.equal(retiroSummary.tieneCombo, false);
     assert.equal(retiroSummary.notaCombo, false);
 
-    const deliverySummary = calcularResumenPedido(controlCart, 'd');
+    const deliverySummary = calcularResumenPedido(CATALOG, controlCart, 'd');
     assert.equal(deliverySummary.total, 45360);
     assert.equal(deliverySummary.totalFormateado, '$45.360');
     assert.equal(deliverySummary.cantidad, 3);
@@ -50,16 +52,20 @@ describe('PROTENICE catalog pricing & order engine', () => {
     assert.equal(COMBOS.deg.price, 16800);
     assert.equal(COMBOS.sem.price, 27200);
     assert.equal(COMBOS.club.price, 67400);
+    assert.deepEqual(
+      [COMBOS.deg.savingsLabel, COMBOS.sem.savingsLabel, COMBOS.club.savingsLabel],
+      ['Ahorrás $1.920.', 'Ahorrás $3.040.', 'ahorrás $7.480']
+    );
 
-    const degLine = parsearClaveCarrito('c|deg|1', 'r');
+    const degLine = parsearClaveCarrito(CATALOG, 'c|deg|1', 'r');
     assert.equal(degLine.unitPrice, 16800);
     assert.equal(degLine.det, '1 Chocolate y 1 Cookies & Cream, 1/4 kg');
 
-    const semAllCookies = parsearClaveCarrito('c|sem|0', 'r');
+    const semAllCookies = parsearClaveCarrito(CATALOG, 'c|sem|0', 'r');
     assert.equal(semAllCookies.unitPrice, 27200);
     assert.equal(semAllCookies.det, '2 Cookies & Cream, 1/2 kg');
 
-    const clubSplit = parsearClaveCarrito('c|club|5', 'd');
+    const clubSplit = parsearClaveCarrito(CATALOG, 'c|club|5', 'd');
     assert.equal(clubSplit.unitPrice, 67400);
     assert.equal(clubSplit.det, '5 Chocolate y 3 Cookies & Cream, 1/4 kg');
 
@@ -69,69 +75,69 @@ describe('PROTENICE catalog pricing & order engine', () => {
       'c|club|4': 1,
     };
 
-    const retiroCombos = calcularResumenPedido(comboCart, 'r');
+    const retiroCombos = calcularResumenPedido(CATALOG, comboCart, 'r');
     assert.equal(retiroCombos.total, 16800 + 27200 + 67400);
     assert.equal(retiroCombos.tieneCombo, true);
     assert.equal(retiroCombos.notaCombo, false);
 
-    const deliveryCombos = calcularResumenPedido(comboCart, 'd');
+    const deliveryCombos = calcularResumenPedido(CATALOG, comboCart, 'd');
     assert.equal(deliveryCombos.total, 16800 + 27200 + 67400);
     assert.equal(deliveryCombos.tieneCombo, true);
     assert.equal(deliveryCombos.notaCombo, true);
 
     assert.throws(
-      () => parsearClaveCarrito('c|deg|0', 'r'),
+      () => parsearClaveCarrito(CATALOG, 'c|deg|0', 'r'),
       CatalogValidationError
     );
     assert.throws(
-      () => parsearClaveCarrito('c|deg|2', 'r'),
+      () => parsearClaveCarrito(CATALOG, 'c|deg|2', 'r'),
       CatalogValidationError
     );
     assert.throws(
-      () => parsearClaveCarrito('c|sem|3', 'r'),
+      () => parsearClaveCarrito(CATALOG, 'c|sem|3', 'r'),
       CatalogValidationError
     );
     assert.throws(
-      () => parsearClaveCarrito('c|club|9', 'r'),
+      () => parsearClaveCarrito(CATALOG, 'c|club|9', 'r'),
       CatalogValidationError
     );
     assert.throws(
-      () => parsearClaveCarrito('c|club|-1', 'r'),
+      () => parsearClaveCarrito(CATALOG, 'c|club|-1', 'r'),
       CatalogValidationError
     );
   });
 
   it('rejects Frutilla (Próximamente) and malformed cart keys or quantities', () => {
     assert.throws(
-      () => parsearClaveCarrito('h|frutilla|q', 'r'),
+      () => parsearClaveCarrito(CATALOG, 'h|frutilla|q', 'r'),
       CatalogValidationError
     );
     assert.throws(
-      () => calcularResumenPedido({ 'h|frutilla|m': 1 }, 'd'),
+      () => calcularResumenPedido(CATALOG, { 'h|frutilla|m': 1 }, 'd'),
       CatalogValidationError
     );
     assert.throws(
-      () => parsearClaveCarrito('h|vainilla|q', 'r'),
+      () => parsearClaveCarrito(CATALOG, 'h|vainilla|q', 'r'),
       CatalogValidationError
     );
     assert.throws(
-      () => parsearClaveCarrito('x|choco|q', 'r'),
+      () => parsearClaveCarrito(CATALOG, 'x|choco|q', 'r'),
       CatalogValidationError
     );
     assert.throws(
-      () => calcularResumenPedido({ 'h|choco|q': 0 }, 'r'),
+      () => calcularResumenPedido(CATALOG, { 'h|choco|q': 0 }, 'r'),
       CatalogValidationError
     );
     assert.throws(
-      () => calcularResumenPedido({ 'h|choco|q': -2 }, 'r'),
+      () => calcularResumenPedido(CATALOG, { 'h|choco|q': -2 }, 'r'),
       CatalogValidationError
     );
     assert.throws(
-      () => calcularResumenPedido({}, 'r'),
+      () => calcularResumenPedido(CATALOG, {}, 'r'),
       CatalogValidationError
     );
 
-    const sanitized = sanitizeStoredCart({
+    const sanitized = sanitizeStoredCart(CATALOG, {
       'h|cookies|m': 1,
       'h|frutilla|q': 2,
       'c|deg|2': 1,
@@ -151,7 +157,7 @@ describe('PROTENICE catalog pricing & order engine', () => {
     const avellanas = VOTE_CANDIDATES.find((c) => c.id === 'avellanas');
     assert.equal(avellanas?.image, '/imagenes/voto-nutella.png');
 
-    const summary = calcularResumenPedido(
+    const summary = calcularResumenPedido(CATALOG,
       {
         'h|cookies|m': 1,
         'c|sem|1': 1,
@@ -160,6 +166,7 @@ describe('PROTENICE catalog pricing & order engine', () => {
     );
 
     const waUrl = buildOrderWhatsappUrl({
+      orderNumber: 12,
       customerName: 'Juampi',
       customerPhone: '351 555-1234',
       deliveryMode: 'd',
@@ -175,7 +182,7 @@ describe('PROTENICE catalog pricing & order engine', () => {
 
     const parsedUrl = new URL(waUrl);
     const decodedText = parsedUrl.searchParams.get('text') ?? '';
-    assert.ok(!decodedText.includes('#'), 'WhatsApp message must not include a fake database order number');
+    assert.ok(decodedText.startsWith('Hola PROTENICE! Hice el pedido #12:'));
     assert.ok(decodedText.includes('Nombre: Juampi'));
     assert.ok(decodedText.includes('WhatsApp: 351 555-1234'));
     assert.ok(decodedText.includes('Av. Hipólito Yrigoyen 123'));
@@ -186,7 +193,7 @@ describe('PROTENICE catalog pricing & order engine', () => {
     assert.ok(decodedText.includes('El envío de los combos se coordina por mensaje.'));
   });
 
-  it('contains zero prohibited marketing phrases or backend database references in src/', () => {
+  it('contains zero prohibited marketing phrases or retired local-database references in src/', () => {
     const srcRoot = path.resolve(__dirname, '..', 'src');
     const collectFiles = (dir: string): string[] => {
       const entries = fs.readdirSync(dir, { withFileTypes: true });

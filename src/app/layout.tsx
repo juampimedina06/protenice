@@ -8,6 +8,7 @@ import {
   SITE_NAME,
   SITE_URL,
 } from '@/config/seo';
+import { getCatalog } from '@/server/catalog';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -36,11 +37,13 @@ export const viewport: Viewport = {
   themeColor: '#0A1626',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Names come from the database, so "<" is escaped to keep them inside the script element.
+  const jsonLd = JSON.stringify(buildJsonLd(await getCatalog())).replace(/</g, '\\u003c');
   return (
     // Browser extensions (e.g. TransOver) inject attributes on <html> before React hydrates.
     // suppressHydrationWarning only applies to this element's own attributes, not its children.
@@ -54,8 +57,7 @@ export default function RootLayout({
         />
         <script
           type="application/ld+json"
-          // Static data from src/config/catalogo.ts, no user input.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd()) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
         />
       </head>
       <body>{children}</body>
