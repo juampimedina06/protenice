@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PRIMARY_BTN_STYLE } from '@/components/PixelIcons';
+import { CONTACT_CONFIG } from '@/config/catalogo';
 import { SupplementCard } from '@/components/SupplementCard';
 import { MAX_PAGE, MAX_QUERY_LENGTH, parsePage, parseQuery, supplementsHref } from '@/lib/suplementos';
 import { getSupplements } from '@/server/suplementos';
 
 export const metadata: Metadata = {
   title: 'Suplementos | PROTENICE',
-  description: 'Proteínas, creatinas y más suplementos en Córdoba Capital. Pedilos por WhatsApp.',
+  description: 'Proteínas, creatinas y más suplementos en Córdoba Capital. Encargalos por WhatsApp, con entrega los viernes o sábados.',
   alternates: { canonical: '/suplementos' },
 };
 
@@ -32,6 +33,9 @@ export default async function SuplementosPage({ searchParams }: SuplementosPageP
 
       <main className="sup-main">
         <h1>Suplementos</h1>
+        <p className="sup-delivery">
+          Encargás por WhatsApp al {CONTACT_CONFIG.whatsappLocal}. <strong>Entregamos los viernes o sábados.</strong>
+        </p>
 
         <form action="/suplementos" role="search" className="sup-search">
           <label htmlFor="sup-q">Buscar suplementos</label>

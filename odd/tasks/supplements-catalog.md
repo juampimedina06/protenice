@@ -28,6 +28,7 @@ Show SupleFit's products at `/suplementos`, always current, at the supplier's pr
 - [x] **T2** `/suplementos` page, navigation link, sitemap, README. Route: same writer.
 - [x] **T3** Tests, typecheck, build and a check against the live supplier.
 - [x] **T4** Use the transfer price as the base. Route: inline (small, understood edits).
+- [x] **T5** "Encargar" button and Friday or Saturday delivery notice (owner's request). Route: inline.
 
 ## Acceptance
 

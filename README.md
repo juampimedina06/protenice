@@ -66,7 +66,7 @@ the secret. The raw address is never stored or logged.
   from the store's listing page; if that fails, `FALLBACK_TRANSFER_DISCOUNT_PERCENT` is used and logged. Change `MARKUP_PERCENT` in
   [`src/config/suplementos.ts`](./src/config/suplementos.ts). Cost, markup and supplier links are never
   sent to the browser (product photos are loaded from the supplier's image CDN).
-- **Ordering**: by WhatsApp, with product, option and price prefilled. No order is saved.
+- **Ordering**: by WhatsApp, with product, option and price prefilled. Deliveries are on Fridays or Saturdays. No order is saved.
 - **Hidden products**: titles containing a term in `HIDDEN_TERMS` (SARM-type compounds) are not shown. Edit
   the list in the same file. The result count may include hidden products when there are several pages.
 

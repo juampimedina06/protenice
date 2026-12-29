@@ -12,7 +12,7 @@ export function SupplementCard({ product }: { product: Supplement }) {
   );
   const variant = product.variants.find((item) => item.id === variantId) ?? product.variants[0];
   const variantName = variant.title && variant.title !== product.title ? ` (${variant.title})` : '';
-  const message = `Hola PROTENICE! Quiero pedir: ${product.title}${variantName}: ${pesos(variant.price)}`;
+  const message = `Hola PROTENICE! Quiero encargar: ${product.title}${variantName}: ${pesos(variant.price)}. Sé que las entregas son los viernes o sábados.`;
 
   return (
     <li className="sup-card">
@@ -52,8 +52,9 @@ export function SupplementCard({ product }: { product: Supplement }) {
           href={`https://wa.me/${CONTACT_CONFIG.whatsappE164}?text=${encodeURIComponent(message)}`}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={`Encargar ${product.title} por WhatsApp`}
         >
-          Pedir por WhatsApp
+          Encargar
         </a>
       ) : (
         <p className="sup-sold-out">Sin stock</p>
