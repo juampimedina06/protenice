@@ -3,7 +3,6 @@
 import React, { useId, useState } from 'react';
 import { CONTACT_CONFIG, pesos } from '@/config/catalogo';
 import type { Supplement } from '@/lib/suplementos';
-import { PRIMARY_BTN_STYLE } from './PixelIcons';
 
 export function SupplementCard({ product }: { product: Supplement }) {
   const selectId = useId();
@@ -15,7 +14,7 @@ export function SupplementCard({ product }: { product: Supplement }) {
   const message = `Hola PROTENICE! Quiero encargar: ${product.title}${variantName}: ${pesos(variant.price)}. Sé que las entregas son los viernes o sábados.`;
 
   return (
-    <li className="sup-card">
+    <li className={variant.available ? 'sup-card' : 'sup-card sup-card-out'}>
       {product.image ? (
         <img
           src={product.image}
@@ -27,38 +26,42 @@ export function SupplementCard({ product }: { product: Supplement }) {
       ) : (
         <span className="sup-image sup-no-image">Sin foto</span>
       )}
-      <h2 className="sup-title">{product.title}</h2>
 
-      {product.variants.length > 1 && (
-        <div className="sup-variant">
-          <label htmlFor={selectId}>Opción</label>
-          <select id={selectId} value={variant.id} onChange={(event) => setVariantId(event.target.value)}>
-            {product.variants.map((item, index) => (
-              <option key={item.id} value={item.id}>
-                {item.title || `Opción ${index + 1}`}
-                {item.available ? '' : ' (sin stock)'}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      <div className="sup-body">
+        <h2 className="sup-title">{product.title}</h2>
 
-      <p className="sup-price">{pesos(variant.price)}</p>
+        {product.variants.length > 1 && (
+          <>
+            <label htmlFor={selectId} className="sup-sr">
+              Opción de {product.title}
+            </label>
+            <select id={selectId} value={variant.id} onChange={(event) => setVariantId(event.target.value)}>
+              {product.variants.map((item, index) => (
+                <option key={item.id} value={item.id}>
+                  {item.title || `Opción ${index + 1}`}
+                  {item.available ? '' : ' (sin stock)'}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
 
-      {variant.available ? (
-        <a
-          className="b"
-          style={PRIMARY_BTN_STYLE}
-          href={`https://wa.me/${CONTACT_CONFIG.whatsappE164}?text=${encodeURIComponent(message)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Encargar ${product.title} por WhatsApp`}
-        >
-          Encargar
-        </a>
-      ) : (
-        <p className="sup-sold-out">Sin stock</p>
-      )}
+        <p className="sup-price">{pesos(variant.price)}</p>
+
+        {variant.available ? (
+          <a
+            className="sup-btn"
+            href={`https://wa.me/${CONTACT_CONFIG.whatsappE164}?text=${encodeURIComponent(message)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Encargar ${product.title} por WhatsApp`}
+          >
+            Encargar
+          </a>
+        ) : (
+          <p className="sup-sold-out">Sin stock</p>
+        )}
+      </div>
     </li>
   );
 }

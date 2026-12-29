@@ -60,15 +60,19 @@ the secret. The raw address is never stored or logged.
 
 - **Source**: the supplier's public read-only catalog endpoint, read by the server
   ([`src/server/suplementos.ts`](./src/server/suplementos.ts)). Supabase is not involved.
-- **Freshness**: each search and page is cached for 15 minutes. After that the next visit may still see the
-  old answer while it is refreshed, and if the supplier is failing the old answer keeps being served.
+- **Freshness**: cached for 15 minutes. After that the next visit may still see the old answer while it is
+  refreshed, and if the supplier is failing the old answer keeps being served.
 - **Price**: the supplier's bank transfer price plus 25%, rounded to whole pesos. The transfer discount is read
   from the store's listing page; if that fails, `FALLBACK_TRANSFER_DISCOUNT_PERCENT` is used and logged. Change `MARKUP_PERCENT` in
   [`src/config/suplementos.ts`](./src/config/suplementos.ts). Cost, markup and supplier links are never
   sent to the browser (product photos are loaded from the supplier's image CDN).
+- **Search and filters**: `q`, `categoria`, `marca`, `orden` and `stock=1` in the URL, with options listed
+  in the config file. They are resolved on a cached copy of the whole catalog (50 products per request, four
+  requests at a time, two retries per page). A partial copy is never used or cached. Without any of them, one
+  supplier page is shown and the copy is warmed in the background, so only a cold cache waits (about 10 s).
 - **Ordering**: by WhatsApp, with product, option and price prefilled. Deliveries are on Fridays or Saturdays. No order is saved.
 - **Hidden products**: titles containing a term in `HIDDEN_TERMS` (SARM-type compounds) are not shown. Edit
-  the list in the same file. The result count may include hidden products when there are several pages.
+  the list in the same file. Without search or filters, the result count may include hidden products when there are several pages.
 
 ## Verification
 

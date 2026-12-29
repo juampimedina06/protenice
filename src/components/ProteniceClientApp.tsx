@@ -55,7 +55,13 @@ const FIELD_BY_CODE: Record<string, keyof FormErrors> = {
 
 type AppView = 'inicio' | StoreStep;
 
-export function ProteniceClientApp({ catalog }: { catalog: Catalog }) {
+interface ProteniceClientAppProps {
+  catalog: Catalog;
+  /** Server-rendered home section for the supplements page. */
+  supplements: React.ReactNode;
+}
+
+export function ProteniceClientApp({ catalog, supplements }: ProteniceClientAppProps) {
   const router = useRouter();
   const [view, setView] = useState<AppView>('inicio');
   const [datosOrigin, setDatosOrigin] = useState<'menu' | 'carrito'>('menu');
@@ -442,6 +448,7 @@ export function ProteniceClientApp({ catalog }: { catalog: Catalog }) {
       {view === 'inicio' ? (
         <LandingView
           catalog={catalog}
+          supplements={supplements}
           removedNotice={removedNotice}
           voting={voting}
           voteError={voteError}

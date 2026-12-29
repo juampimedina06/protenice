@@ -31,6 +31,8 @@ Show SupleFit's products at `/suplementos`, always current, at the supplier's tr
 - [x] **T5** "Encargar" button and Friday or Saturday delivery notice (owner's request). Route: inline.
 - [x] **T6** Markup raised to 25% (owner's decision). Route: inline.
 - [x] **T7** Home page section that leads to `/suplementos` (owner's request). Route: inline.
+- [x] **T8** Minimalist redesign and a filters panel (category, brand, order, stock) over the whole catalog.
+  Route: delegated writer. Filters read a cached snapshot of all products, warmed in the background.
 
 ## Acceptance
 
@@ -62,3 +64,10 @@ Owner decides on photos, base price and delivery (merge, push).
 - The discount was 23% on all 620 variants sampled across 11 store pages (10 more blocks could not be parsed).
 - 44 tests, typecheck and build pass. Live: 138 of 138 "creatina" prices equal listed x 0.77 x 1.20.
 - Native review of commit 1b605b5 (medium risk): declined by the owner.
+
+## T8 evidence
+
+- 58 tests, typecheck and build pass. Snapshot: 567 KB for 1,130 products, 9 to 14 s to load at concurrency 3 to 4.
+- Live: every filter answered in about 0.02 s once the snapshot was cached.
+- Browser: panel opens, closes with Escape and backdrop, returns focus, submits; no overflow at 390 px, no errors.
+- Native review of T4 to T7 was not due (under budget).

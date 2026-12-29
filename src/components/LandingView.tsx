@@ -25,13 +25,13 @@ import {
 import { MinigameSection } from './MinigameSection';
 import { ReactBitsNav } from './ReactBitsNav';
 import { SpotlightCard } from './SpotlightCard';
-import { SupplementsPromo } from './SupplementsPromo';
 
 const ACTIVE_BORDER = '#0A1F3A';
 const INACTIVE_BORDER = '#8FC3DF';
 
 export interface LandingViewProps {
   catalog: Catalog;
+  supplements: React.ReactNode;
   removedNotice: string;
   voting: boolean;
   voteError: string;
@@ -49,6 +49,7 @@ export interface LandingViewProps {
 
 export function LandingView({
   catalog,
+  supplements,
   removedNotice,
   voting,
   voteError,
@@ -940,7 +941,7 @@ export function LandingView({
           ) : null}
         </section>
 
-        <SupplementsPromo />
+        {supplements}
 
         <section
           id="votar"

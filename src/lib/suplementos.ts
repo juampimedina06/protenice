@@ -3,7 +3,14 @@
  * fields built here (with the final price) ever leave the server. Client components may import the
  * types only.
  */
-import { HIDDEN_TERMS, MARKUP_PERCENT, SUPPLEMENTS_PAGE_SIZE } from '../config/suplementos';
+import {
+  BRANDS,
+  CATEGORIES,
+  HIDDEN_TERMS,
+  MARKUP_PERCENT,
+  SORT_OPTIONS,
+  SUPPLEMENTS_PAGE_SIZE,
+} from '../config/suplementos';
 
 export interface SupplementVariant {
   id: string;
@@ -20,10 +27,31 @@ export interface Supplement {
   variants: SupplementVariant[];
 }
 
+/** Server-side shape: what filtering needs on top of what a card shows. */
+export interface CatalogSupplement extends Supplement {
+  categories: string[];
+}
+
+export interface SupplementFilters {
+  query: string;
+  /** Slugs from the config, or '' for none. */
+  category: string;
+  brand: string;
+  order: '' | (typeof SORT_OPTIONS)[number]['value'];
+  inStock: boolean;
+}
+
 export interface SupplementsPage {
-  products: Supplement[];
+  products: CatalogSupplement[];
   total: number;
   pageCount: number;
+}
+
+/** One supplier answer. */
+export interface SupplierPage extends SupplementsPage {
+  /** Every product the supplier sent, shown or not, and how many it says there are. */
+  listedIds: string[];
+  listedTotal: number;
 }
 
 export const MAX_PAGE = 200;
@@ -104,15 +132,104 @@ export function parseQuery(value: Param): string {
   return (raw ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_QUERY_LENGTH).trim();
 }
 
-export function supplementsHref(query: string, page: number): string {
+function first(value: Param): string {
+  return (Array.isArray(value) ? value[0] : value) ?? '';
+}
+
+/** Reads the URL, keeping only values from the allow lists. */
+export function parseFilters(params: Record<string, Param>): SupplementFilters {
+  const category = first(params.categoria);
+  const brand = first(params.marca);
+  return {
+    query: parseQuery(params.q),
+    category: CATEGORIES.some((item) => item.slug === category) ? category : '',
+    brand: BRANDS.some((item) => item.slug === brand) ? brand : '',
+    order: SORT_OPTIONS.find((item) => item.value === first(params.orden))?.value ?? '',
+    inStock: first(params.stock) === '1',
+  };
+}
+
+export function activeFilterCount({ category, brand, order, inStock }: SupplementFilters): number {
+  return [category, brand, order, inStock].filter(Boolean).length;
+}
+
+export function supplementsHref(filters: Partial<SupplementFilters>, page = 1): string {
   const params = new URLSearchParams();
-  if (query) params.set('q', query);
+  if (filters.query) params.set('q', filters.query);
+  if (filters.category) params.set('categoria', filters.category);
+  if (filters.brand) params.set('marca', filters.brand);
+  if (filters.order) params.set('orden', filters.order);
+  if (filters.inStock) params.set('stock', '1');
   if (page > 1) params.set('pagina', String(page));
   const search = params.toString();
   return search ? `/suplementos?${search}` : '/suplementos';
 }
 
-export function buildSearchRequest(query: string, page: number) {
+/** Without search or filters one supplier page is enough; anything else needs the whole catalog. */
+export function isPlainListing(filters: SupplementFilters): boolean {
+  return !filters.query && activeFilterCount(filters) === 0;
+}
+
+/** What a card shows by default: the first available variant, else the first. */
+function defaultVariant({ variants }: Supplement): SupplementVariant {
+  return variants.find((item) => item.available) ?? variants[0];
+}
+
+function normalize(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/** Every word must be in the title or a category. Title matches come first, else the given order. */
+export function searchProducts(products: CatalogSupplement[], query: string): CatalogSupplement[] {
+  // A trailing plural "s" is dropped: the singular is a substring of the plural.
+  const words = normalize(query)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => (word.length > 2 ? word.replace(/s$/, '') : word));
+  if (words.length === 0) return [...products];
+  const inTitle: CatalogSupplement[] = [];
+  const elsewhere: CatalogSupplement[] = [];
+  for (const product of products) {
+    const title = normalize(product.title);
+    if (words.every((word) => title.includes(word))) {
+      inTitle.push(product);
+      continue;
+    }
+    const all = `${title} ${normalize(product.categories.join(' '))}`;
+    if (words.every((word) => all.includes(word))) elsewhere.push(product);
+  }
+  return [...inTitle, ...elsewhere];
+}
+
+export function applyFilters(products: CatalogSupplement[], filters: SupplementFilters): CatalogSupplement[] {
+  const merchant = CATEGORIES.find((item) => item.slug === filters.category)?.merchant;
+  const brand = BRANDS.find((item) => item.slug === filters.brand)?.label;
+  // Labels are plain words from the config, so they need no escaping.
+  const wholeWords = brand && new RegExp(`(?<![\\p{L}\\p{N}])${brand}(?![\\p{L}\\p{N}])`, 'iu');
+  const matches = searchProducts(products, filters.query).filter(
+    (product) =>
+      (!merchant || product.categories.includes(merchant)) &&
+      (!wholeWords || wholeWords.test(product.title)) &&
+      (!filters.inStock || defaultVariant(product).available)
+  );
+  if (!filters.order) return matches;
+  const direction = filters.order === 'menor' ? 1 : -1;
+  return matches.sort((a, b) => {
+    const left = defaultVariant(a);
+    const right = defaultVariant(b);
+    return Number(right.available) - Number(left.available) || (left.price - right.price) * direction;
+  });
+}
+
+export function paginate(products: CatalogSupplement[], page: number): SupplementsPage {
+  return {
+    products: products.slice((page - 1) * SUPPLEMENTS_PAGE_SIZE, page * SUPPLEMENTS_PAGE_SIZE),
+    total: products.length,
+    pageCount: Math.ceil(products.length / SUPPLEMENTS_PAGE_SIZE),
+  };
+}
+
+export function buildSearchRequest(page: number, limit: number = SUPPLEMENTS_PAGE_SIZE) {
   return {
     jsonrpc: '2.0',
     id: 1,
@@ -120,11 +237,8 @@ export function buildSearchRequest(query: string, page: number) {
     params: {
       name: 'search_catalog',
       arguments: {
-        catalog: {
-          ...(query ? { query } : {}),
-          // The supplier's cursor is the page number.
-          pagination: { limit: SUPPLEMENTS_PAGE_SIZE, ...(page > 1 ? { cursor: String(page) } : {}) },
-        },
+        // The supplier's cursor is the page number.
+        catalog: { pagination: { limit, ...(page > 1 ? { cursor: String(page) } : {}) } },
       },
     },
   };
@@ -139,6 +253,15 @@ function image(media: unknown): string | null {
     if (parsed.protocol === 'https:' && parsed.host === IMAGE_HOST && !parsed.username) return parsed.href;
   }
   return null;
+}
+
+/** The supplier's own categories; missing or odd entries are ignored. */
+function merchantCategories(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    const { value: name, taxonomy } = (item ?? {}) as Json;
+    return taxonomy === 'merchant' && typeof name === 'string' ? [name] : [];
+  });
 }
 
 /** Null when the variant has no price in ARS. */
@@ -156,19 +279,26 @@ function variant(value: unknown, discountPercent: number): SupplementVariant | n
   };
 }
 
-export function mapSearchPayload(payload: unknown, discountPercent: number): SupplementsPage {
+export function mapSearchPayload(
+  payload: unknown,
+  discountPercent: number,
+  pageSize: number = SUPPLEMENTS_PAGE_SIZE
+): SupplierPage {
   const root = record(payload);
   const total = record(root.pagination).total_count;
   if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {
     throw new SupplierPayloadError('invalid_total');
   }
 
-  const products: Supplement[] = [];
+  const products: CatalogSupplement[] = [];
+  const listedIds: string[] = [];
   let hidden = 0;
   for (const value of list(root.products)) {
     const raw = record(value);
     const { title } = raw;
     if (typeof title !== 'string' || !title.trim()) throw new SupplierPayloadError('expected_title');
+    const id = identifier(raw.id);
+    listedIds.push(id);
     const lower = title.toLowerCase();
     if (HIDDEN_TERMS.some((term) => lower.includes(term))) {
       hidden += 1;
@@ -178,16 +308,33 @@ export function mapSearchPayload(payload: unknown, discountPercent: number): Sup
       .map((item) => variant(item, discountPercent))
       .filter((item): item is SupplementVariant => item !== null);
     if (variants.length === 0) continue;
-    products.push({ id: identifier(raw.id), title: title.trim(), image: image(raw.media), variants });
+    products.push({
+      id,
+      title: title.trim(),
+      image: image(raw.media),
+      variants,
+      categories: merchantCategories(raw.categories),
+    });
   }
 
-  const pageCount = Math.ceil(total / SUPPLEMENTS_PAGE_SIZE);
+  const pageCount = Math.ceil(total / pageSize);
   // The supplier's total includes hidden products; it can only be corrected when they are all here.
-  return { products, total: pageCount > 1 ? total : Math.max(total - hidden, 0), pageCount };
+  return {
+    products,
+    total: pageCount > 1 ? total : Math.max(total - hidden, 0),
+    pageCount,
+    listedIds,
+    listedTotal: total,
+  };
 }
 
 /** Reads a JSON-RPC answer, sent as plain JSON or as server-sent events. */
-export function parseSearchResponse(body: string, page: number, discountPercent: number): SupplementsPage {
+export function parseSearchResponse(
+  body: string,
+  page: number,
+  discountPercent: number,
+  pageSize: number = SUPPLEMENTS_PAGE_SIZE
+): SupplierPage {
   const events = body.split(/\r?\n/).filter((line) => line.startsWith('data: '));
   const messages = events.length ? events.map((line) => line.slice(6)) : [body];
   const result = record(record(parseJson(messages[messages.length - 1])).result);
@@ -196,8 +343,8 @@ export function parseSearchResponse(body: string, page: number, discountPercent:
 
   if (result.isError) {
     // A page beyond the end is reported as a tool error.
-    if (page > 1 && text.includes('HTTP 404')) return { products: [], total: 0, pageCount: 0 };
+    if (page > 1 && text.includes('HTTP 404')) return { products: [], total: 0, pageCount: 0, listedIds: [], listedTotal: 0 };
     throw new SupplierPayloadError('tool_error');
   }
-  return mapSearchPayload(result.structuredContent ?? parseJson(text), discountPercent);
+  return mapSearchPayload(result.structuredContent ?? parseJson(text), discountPercent, pageSize);
 }

@@ -1,41 +1,27 @@
 import React from 'react';
 import Link from 'next/link';
-import { PRIMARY_BTN_STYLE } from './PixelIcons';
-import { SpotlightCard } from './SpotlightCard';
+import { CATEGORIES } from '@/config/suplementos';
 
-/** Shortcuts to searches of the supplements page. */
-const CATEGORIES = [
-  { label: 'Proteínas', query: 'proteina' },
-  { label: 'Creatinas', query: 'creatina' },
-  { label: 'Pre entrenos', query: 'pre entreno' },
-  { label: 'Barras', query: 'barra' },
-  { label: 'Vitaminas', query: 'vitamina' },
-] as const;
+const PROMOTED = ['proteinas', 'creatinas', 'pre-entrenos', 'barras', 'vitaminas'];
 
 /** Home page section that leads to /suplementos. It does not read the supplier. */
 export function SupplementsPromo() {
   return (
     <section id="suplementos" className="sup-promo">
-      <SpotlightCard className="f-hielo sup-promo-card" spotlightColor="rgba(255, 255, 255, 0.3)">
-        <div className="sup-promo-text">
-          <h2>También tenemos suplementos</h2>
-          <p>
-            Encargalos por WhatsApp. <strong>Entregamos los viernes o sábados.</strong>
-          </p>
-          <ul>
-            {CATEGORIES.map(({ label, query }) => (
-              <li key={query}>
-                <Link href={{ pathname: '/suplementos', query: { q: query } }} prefetch={false}>
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <Link href="/suplementos" className="b" style={PRIMARY_BTN_STYLE}>
-          Ver suplementos
-        </Link>
-      </SpotlightCard>
+      <h2>Suplementos</h2>
+      <p className="sup-muted">Encargalos por WhatsApp. Entregamos los viernes o sábados.</p>
+      <ul>
+        {CATEGORIES.filter((category) => PROMOTED.includes(category.slug)).map(({ slug, label }) => (
+          <li key={slug}>
+            <Link href={{ pathname: '/suplementos', query: { categoria: slug } }} prefetch={false}>
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href="/suplementos" className="sup-btn">
+        Ver suplementos
+      </Link>
     </section>
   );
 }
