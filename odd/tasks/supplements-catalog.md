@@ -1,0 +1,53 @@
+# Feature: Supplier supplements catalog (`supplements-catalog`)
+
+- **Repository Locator**: `odd/tasks/supplements-catalog.md`
+- **Engram Topic**: `odd/supplements-catalog/tasks`
+- **Branch**: `feat/supplements-catalog` (own worktree; another session is active in the main checkout)
+- **Delivery Strategy**: `ask-on-risk`; forecast about 400 authored lines
+- **TDD Mode**: `off` (source: previous feature documents); runner `npm test`
+
+## Objective
+
+Show SupleFit's products at `/suplementos`, always current, at the supplier's price plus 20%.
+
+## Why and constraints
+
+- The owner states there is an agreement with the supplier and asked for live data from its website.
+- Source: the store's public read-only catalog endpoint, advertised in its `/agents.md`
+  (`POST https://ucp.tiendanube.com/stores/3684940/mcp`, tool `search_catalog`). Lighter and steadier than HTML.
+- Pages are fetched on demand and cached: a full crawl takes about 50 s for 1,127 products.
+- Supplier cost, markup and supplier links never reach the browser.
+- Base price is the listed `price.amount` (cents), not the supplier's bank transfer price.
+- Orders go through WhatsApp. Supabase orders only know ice cream; that needs a separate migration.
+- Products naming SARM compounds are hidden (owner can change the list).
+
+## Checklist
+
+- [x] **T1** Supplier client, mapping, markup and tests. Route: delegated writer (2+ non-trivial files).
+- [x] **T2** `/suplementos` page, navigation link, sitemap, README. Route: same writer.
+- [x] **T3** Tests, typecheck, build and a check against the live supplier.
+
+## Acceptance
+
+- Each final price equals supplier price x 1.20, rounded to whole pesos.
+- Search, pagination, out-of-stock, empty and supplier-down states work.
+- No supplier cost or supplier link in the HTML.
+
+## Verification evidence
+
+- `npm test`: 43 pass, 0 fail. `npm run typecheck` and `npm run build`: pass.
+- Live check on the production build: 138 of 138 variant prices for "creatina" equal supplier price x 1.20.
+- Search, page 2, past the end, no results and a hidden product answered 200; no supplier name, link or cost
+  text in the generated HTML. First load about 1.5 s, cached about 0.02 s.
+- Viewed in headless Chrome at 390, 800 and 1360 px. Keyboard use was not tested by hand. The supplier-down
+  state is covered by failure tests of the reader, not seen on screen.
+- Size: about 800 lines, above the 400 forecast: one coherent page with its styles, tests and docs.
+
+## Known limits
+
+- Supplier photos show its brand, and their URLs contain its store id.
+- Prices can be older than 15 minutes on the first visit after a quiet period or while the supplier fails.
+
+## Next step
+
+Owner decides on photos, base price and delivery (merge, push).

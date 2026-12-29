@@ -56,6 +56,19 @@ the secret. The raw address is never stored or logged.
   in memory per server instance. Someone who clears cookies and changes address or waits can still vote again:
   treat the tally as indicative.
 
+## Supplements (`/suplementos`)
+
+- **Source**: the supplier's public read-only catalog endpoint, read by the server
+  ([`src/server/suplementos.ts`](./src/server/suplementos.ts)). Supabase is not involved.
+- **Freshness**: each search and page is cached for 15 minutes. After that the next visit may still see the
+  old answer while it is refreshed, and if the supplier is failing the old answer keeps being served.
+- **Price**: the supplier's listed price plus 20%, rounded to whole pesos. Change `MARKUP_PERCENT` in
+  [`src/config/suplementos.ts`](./src/config/suplementos.ts). Cost, markup and supplier links are never
+  sent to the browser (product photos are loaded from the supplier's image CDN).
+- **Ordering**: by WhatsApp, with product, option and price prefilled. No order is saved.
+- **Hidden products**: titles containing a term in `HIDDEN_TERMS` (SARM-type compounds) are not shown. Edit
+  the list in the same file. The result count may include hidden products when there are several pages.
+
 ## Verification
 
 ```bash

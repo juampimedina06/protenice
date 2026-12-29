@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { BagIcon } from './PixelIcons';
 
 const NAV_ITEMS = [
@@ -207,6 +208,15 @@ export function ReactBitsNav({ cartCount, onOpenStore }: ReactBitsNavProps) {
                   </a>
                 );
               })}
+              {/* A route, not a section: it stays out of NAV_ITEMS and the scroll-spy. */}
+              <Link href="/suplementos" className="rb-pill-link" onMouseEnter={() => setHoveredId(null)}>
+                <span className="rb-pill-label-wrap">
+                  <span className="rb-pill-label rb-pill-label-top">Suplementos</span>
+                  <span aria-hidden="true" className="rb-pill-label rb-pill-label-bottom">
+                    Suplementos
+                  </span>
+                </span>
+              </Link>
             </div>
           </nav>
 
@@ -262,6 +272,10 @@ export function ReactBitsNav({ cartCount, onOpenStore }: ReactBitsNavProps) {
                 </a>
               );
             })}
+            <Link href="/suplementos" className="rb-mobile-link" onClick={() => setMobileOpen(false)}>
+              <span>Suplementos</span>
+              <span aria-hidden="true" className="rb-mobile-dot" />
+            </Link>
           </nav>
         )}
       </div>
