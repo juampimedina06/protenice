@@ -6,7 +6,7 @@ export const SITE_NAME = 'PROTENICE';
 export const SEO_TITLE = 'PROTENICE | Helado proteico artesanal en Córdoba Capital';
 
 export const SEO_DESCRIPTION =
-  'Helado proteico artesanal en Córdoba Capital, hecho con whey y leche: 30 g de proteína en cada pote de 1/4 kg. Chocolate, Cookies & Cream, Chocolate Dubai y Menta granizada. Retiro en puerta o delivery.';
+  'Helado proteico artesanal en Córdoba Capital, hecho con whey y leche: 30 g de proteína en cada pote de 1/4 kg. Capuchino, Cookies & Cream, Chocolate Dubai y Menta granizada. Retiro en puerta o delivery.';
 
 // Google ignores the keywords meta tag for ranking; these mainly help other engines.
 // Only generic terms: no competitor brand names.
@@ -29,7 +29,8 @@ export const SEO_KEYWORDS = [
   'pote de helado',
   'helado 1/4 kg',
   'helado 1/2 kg',
-  'helado de chocolate',
+  'helado de capuchino',
+  'helado sabor capuchino',
   'helado cookies and cream',
   'helado chocolate dubai',
   'helado menta granizada',

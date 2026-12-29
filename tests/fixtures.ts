@@ -5,7 +5,7 @@ export function catalogRows(): CatalogRows {
   return {
     store_settings: [{ orders_open: true, closed_message: 'Cerrado hasta el lunes.' }],
     flavors: [
-      { id: 'choco', name: 'Chocolate', short_name: 'CHOCO', description: 'Cacao.', available: true },
+      { id: 'choco', name: 'Capuchino', short_name: 'CAPU', description: 'Café espresso.', available: true },
       { id: 'cookies', name: 'Cookies & Cream', short_name: 'COOKIES', description: 'Crema.', available: true },
       { id: 'dubai', name: 'Chocolate Dubai', short_name: 'DUBAI', description: 'Pistacho y kataifi.', available: true },
       { id: 'menta', name: 'Menta granizada', short_name: 'MENTA', description: 'Menta y cacao.', available: true },
