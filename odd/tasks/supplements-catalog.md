@@ -8,7 +8,7 @@
 
 ## Objective
 
-Show SupleFit's products at `/suplementos`, always current, at the supplier's price plus 20%.
+Show SupleFit's products at `/suplementos`, always current, at the supplier's transfer price plus 25% (20% until the owner changed it on 2026-12-29).
 
 ## Why and constraints
 
@@ -29,10 +29,11 @@ Show SupleFit's products at `/suplementos`, always current, at the supplier's pr
 - [x] **T3** Tests, typecheck, build and a check against the live supplier.
 - [x] **T4** Use the transfer price as the base. Route: inline (small, understood edits).
 - [x] **T5** "Encargar" button and Friday or Saturday delivery notice (owner's request). Route: inline.
+- [x] **T6** Markup raised to 25% (owner's decision). Route: inline.
 
 ## Acceptance
 
-- Each final price equals supplier transfer price x 1.20, rounded to whole pesos.
+- Each final price equals supplier transfer price x 1.25, rounded to whole pesos.
 - Search, pagination, out-of-stock, empty and supplier-down states work.
 - No supplier cost or supplier link in the HTML.
 

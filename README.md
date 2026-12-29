@@ -62,7 +62,7 @@ the secret. The raw address is never stored or logged.
   ([`src/server/suplementos.ts`](./src/server/suplementos.ts)). Supabase is not involved.
 - **Freshness**: each search and page is cached for 15 minutes. After that the next visit may still see the
   old answer while it is refreshed, and if the supplier is failing the old answer keeps being served.
-- **Price**: the supplier's bank transfer price plus 20%, rounded to whole pesos. The transfer discount is read
+- **Price**: the supplier's bank transfer price plus 25%, rounded to whole pesos. The transfer discount is read
   from the store's listing page; if that fails, `FALLBACK_TRANSFER_DISCOUNT_PERCENT` is used and logged. Change `MARKUP_PERCENT` in
   [`src/config/suplementos.ts`](./src/config/suplementos.ts). Cost, markup and supplier links are never
   sent to the browser (product photos are loaded from the supplier's image CDN).

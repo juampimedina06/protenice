@@ -41,9 +41,9 @@ const payload = (products: unknown[] = [product()], total = products.length) => 
 const answer = (result: unknown) => JSON.stringify({ jsonrpc: '2.0', id: 1, result });
 
 test('final price applies the transfer discount and the markup, and rounds to whole pesos', () => {
-  assert.equal(finalPrice(2402500, 23), 22199);
-  assert.equal(finalPrice(125, 0), 2); // $1.50 rounds up
-  assert.equal(finalPrice(124, 0), 1);
+  assert.equal(finalPrice(2402500, 23), 23124);
+  assert.equal(finalPrice(120, 0), 2); // $1.50 rounds up
+  assert.equal(finalPrice(119, 0), 1);
   assert.equal(finalPrice(100000, 0, 0), 1000);
 });
 
@@ -51,7 +51,7 @@ test('mapping keeps only public fields and never the supplier cost or link', () 
   const page = mapSearchPayload(payload(), 23);
   assert.deepEqual(page, {
     products: [
-      { id: '1', title: 'Creatina', image: IMAGE, variants: [{ id: '10', title: '300 g', price: 22199, available: true }] },
+      { id: '1', title: 'Creatina', image: IMAGE, variants: [{ id: '10', title: '300 g', price: 23124, available: true }] },
     ],
     total: 1,
     pageCount: 1,
@@ -71,7 +71,7 @@ test('variants without an ARS price are dropped, and so are products left withou
   ];
   const page = mapSearchPayload(payload([product({ variants }), product({ id: 2, variants: [variant(0)] })]), 23);
   assert.deepEqual(page.products.map((item) => item.id), ['1']);
-  assert.deepEqual(page.products[0].variants, [{ id: '11', title: '300 g', price: 22199, available: false }]);
+  assert.deepEqual(page.products[0].variants, [{ id: '11', title: '300 g', price: 23124, available: false }]);
 });
 
 test('hidden terms are matched in the title regardless of case', () => {
