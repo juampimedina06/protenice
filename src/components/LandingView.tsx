@@ -25,6 +25,7 @@ import {
 import { MinigameSection } from './MinigameSection';
 import { ReactBitsNav } from './ReactBitsNav';
 import { SpotlightCard } from './SpotlightCard';
+import { SupplementsPromo } from './SupplementsPromo';
 
 const ACTIVE_BORDER = '#0A1F3A';
 const INACTIVE_BORDER = '#8FC3DF';
@@ -938,6 +939,8 @@ export function LandingView({
             </p>
           ) : null}
         </section>
+
+        <SupplementsPromo />
 
         <section
           id="votar"

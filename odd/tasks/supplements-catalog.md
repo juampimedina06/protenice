@@ -30,6 +30,7 @@ Show SupleFit's products at `/suplementos`, always current, at the supplier's tr
 - [x] **T4** Use the transfer price as the base. Route: inline (small, understood edits).
 - [x] **T5** "Encargar" button and Friday or Saturday delivery notice (owner's request). Route: inline.
 - [x] **T6** Markup raised to 25% (owner's decision). Route: inline.
+- [x] **T7** Home page section that leads to `/suplementos` (owner's request). Route: inline.
 
 ## Acceptance
 

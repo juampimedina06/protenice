@@ -817,3 +817,63 @@ textarea:focus-visible {
 .sup-delivery {
   margin: 8px 0 20px;
 }
+
+.sup-promo {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 96px 24px 0;
+}
+
+.sup-promo-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(26px, 3.4vw, 42px) clamp(24px, 3.4vw, 42px);
+  border-radius: 24px;
+  color: #0A1F3A;
+}
+
+.sup-promo-text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.sup-promo h2 {
+  margin: 0;
+  font: 700 clamp(30px, 3.9vw, 50px)/1.04 'Space Grotesk', Inter, sans-serif;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.sup-promo p {
+  margin: 14px 0 18px;
+}
+
+.sup-promo ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sup-promo li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid #4E9FCB;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0A1F3A;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sup-promo li a:hover {
+  border-color: #0A1F3A;
+}
