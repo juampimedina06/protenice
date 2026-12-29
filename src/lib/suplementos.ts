@@ -67,9 +67,30 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** Integer math: cents to final whole pesos. */
-export function finalPrice(cents: number, markupPercent: number = MARKUP_PERCENT): number {
-  return Math.round((cents * (100 + markupPercent)) / 10000);
+/** Listed cents to final whole pesos: the supplier's transfer discount first, then the markup. */
+export function finalPrice(cents: number, discountPercent: number, markupPercent: number = MARKUP_PERCENT): number {
+  return Math.round((cents * (100 - discountPercent) * (100 + markupPercent)) / 1_000_000);
+}
+
+/**
+ * Reads the transfer discount from a store listing page, where each variant shows both prices.
+ * Throws unless every variant agrees, because one percentage is applied to the whole catalog.
+ */
+export function parseTransferDiscount(html: string): number {
+  const pairs = html
+    .replaceAll('&quot;', '"')
+    .matchAll(/"price_number":(\d+(?:\.\d+)?),[^{}]*?"price_with_payment_discount_short":"\$([\d.]+(?:,\d+)?)"/g);
+  const found = new Set<number>();
+  for (const [, listed, discounted] of pairs) {
+    const price = Number(listed);
+    // Cents rounding is only negligible on larger prices.
+    if (price < 1000) continue;
+    const transfer = Number(discounted.replaceAll('.', '').replace(',', '.'));
+    found.add(Math.round((1 - transfer / price) * 1000) / 10);
+  }
+  const [percent] = found;
+  if (found.size !== 1 || percent < 0 || percent > 50) throw new SupplierPayloadError('invalid_transfer_discount');
+  return percent;
 }
 
 export function parsePage(value: Param): number {
@@ -121,7 +142,7 @@ function image(media: unknown): string | null {
 }
 
 /** Null when the variant has no price in ARS. */
-function variant(value: unknown): SupplementVariant | null {
+function variant(value: unknown, discountPercent: number): SupplementVariant | null {
   const raw = record(value);
   const { amount, currency } = (raw.price ?? {}) as Json;
   if (typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount <= 0 || currency !== 'ARS') {
@@ -130,12 +151,12 @@ function variant(value: unknown): SupplementVariant | null {
   return {
     id: identifier(raw.id),
     title: typeof raw.title === 'string' ? raw.title.trim() : '',
-    price: finalPrice(amount),
+    price: finalPrice(amount, discountPercent),
     available: (raw.availability as Json | undefined)?.available === true,
   };
 }
 
-export function mapSearchPayload(payload: unknown): SupplementsPage {
+export function mapSearchPayload(payload: unknown, discountPercent: number): SupplementsPage {
   const root = record(payload);
   const total = record(root.pagination).total_count;
   if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {
@@ -154,7 +175,7 @@ export function mapSearchPayload(payload: unknown): SupplementsPage {
       continue;
     }
     const variants = list(raw.variants)
-      .map(variant)
+      .map((item) => variant(item, discountPercent))
       .filter((item): item is SupplementVariant => item !== null);
     if (variants.length === 0) continue;
     products.push({ id: identifier(raw.id), title: title.trim(), image: image(raw.media), variants });
@@ -166,7 +187,7 @@ export function mapSearchPayload(payload: unknown): SupplementsPage {
 }
 
 /** Reads a JSON-RPC answer, sent as plain JSON or as server-sent events. */
-export function parseSearchResponse(body: string, page: number): SupplementsPage {
+export function parseSearchResponse(body: string, page: number, discountPercent: number): SupplementsPage {
   const events = body.split(/\r?\n/).filter((line) => line.startsWith('data: '));
   const messages = events.length ? events.map((line) => line.slice(6)) : [body];
   const result = record(record(parseJson(messages[messages.length - 1])).result);
@@ -178,5 +199,5 @@ export function parseSearchResponse(body: string, page: number): SupplementsPage
     if (page > 1 && text.includes('HTTP 404')) return { products: [], total: 0, pageCount: 0 };
     throw new SupplierPayloadError('tool_error');
   }
-  return mapSearchPayload(result.structuredContent ?? parseJson(text));
+  return mapSearchPayload(result.structuredContent ?? parseJson(text), discountPercent);
 }

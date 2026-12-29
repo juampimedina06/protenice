@@ -1,7 +1,10 @@
 import 'server-only';
 
-/** Added on top of the supplier's listed price. It never reaches the browser. */
+/** Added on top of the supplier's bank transfer price. It never reaches the browser. */
 export const MARKUP_PERCENT = 20;
+
+/** Used only when the live transfer discount cannot be read. Seen on 2026-12-29. */
+export const FALLBACK_TRANSFER_DISCOUNT_PERCENT = 23;
 
 export const SUPPLEMENTS_PAGE_SIZE = 24;
 

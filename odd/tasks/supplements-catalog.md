@@ -17,7 +17,8 @@ Show SupleFit's products at `/suplementos`, always current, at the supplier's pr
   (`POST https://ucp.tiendanube.com/stores/3684940/mcp`, tool `search_catalog`). Lighter and steadier than HTML.
 - Pages are fetched on demand and cached: a full crawl takes about 50 s for 1,127 products.
 - Supplier cost, markup and supplier links never reach the browser.
-- Base price is the listed `price.amount` (cents), not the supplier's bank transfer price.
+- Base price is the supplier's bank transfer price (owner's decision on 2026-12-29: that is what they pay).
+  The endpoint only has listed prices, so the discount is read live from the store's listing page.
 - Orders go through WhatsApp. Supabase orders only know ice cream; that needs a separate migration.
 - Products naming SARM compounds are hidden (owner can change the list).
 
@@ -26,10 +27,11 @@ Show SupleFit's products at `/suplementos`, always current, at the supplier's pr
 - [x] **T1** Supplier client, mapping, markup and tests. Route: delegated writer (2+ non-trivial files).
 - [x] **T2** `/suplementos` page, navigation link, sitemap, README. Route: same writer.
 - [x] **T3** Tests, typecheck, build and a check against the live supplier.
+- [x] **T4** Use the transfer price as the base. Route: inline (small, understood edits).
 
 ## Acceptance
 
-- Each final price equals supplier price x 1.20, rounded to whole pesos.
+- Each final price equals supplier transfer price x 1.20, rounded to whole pesos.
 - Search, pagination, out-of-stock, empty and supplier-down states work.
 - No supplier cost or supplier link in the HTML.
 
@@ -51,3 +53,9 @@ Show SupleFit's products at `/suplementos`, always current, at the supplier's pr
 ## Next step
 
 Owner decides on photos, base price and delivery (merge, push).
+
+## T4 evidence
+
+- The discount was 23% on all 620 variants sampled across 11 store pages (10 more blocks could not be parsed).
+- 44 tests, typecheck and build pass. Live: 138 of 138 "creatina" prices equal listed x 0.77 x 1.20.
+- Native review of commit 1b605b5 (medium risk): declined by the owner.
