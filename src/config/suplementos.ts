@@ -11,7 +11,8 @@ export const SUPPLEMENTS_PAGE_SIZE = 24;
 /** How long a supplier answer is reused. */
 export const SUPPLEMENTS_CACHE_SECONDS = 900;
 
-/** Products whose title contains any of these (SARM-type compounds) are not shown. */
+/** Products whose title contains any of these (SARM-type compounds and the supplier's own
+ * merchandise) are not shown. */
 export const HIDDEN_TERMS: readonly string[] = [
   'ostarine',
   'ligandrol',
@@ -24,6 +25,7 @@ export const HIDDEN_TERMS: readonly string[] = [
   'rad-140',
   'rad 140',
   'sarm',
+  'suplefit',
 ];
 
 /** Page size and parallel requests used to read the whole catalog. More requests get rejected. */

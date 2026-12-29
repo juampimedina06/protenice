@@ -71,7 +71,7 @@ the secret. The raw address is never stored or logged.
   requests at a time, two retries per page). A partial copy is never used or cached. Without any of them, one
   supplier page is shown and the copy is warmed in the background, so only a cold cache waits (about 10 s).
 - **Ordering**: by WhatsApp, with product, option and price prefilled. Deliveries are on Fridays or Saturdays. No order is saved.
-- **Hidden products**: titles containing a term in `HIDDEN_TERMS` (SARM-type compounds) are not shown. Edit
+- **Hidden products**: titles containing a term in `HIDDEN_TERMS` (SARM-type compounds and the supplier's own merchandise) are not shown. Edit
   the list in the same file. Without search or filters, the result count may include hidden products when there are several pages.
 
 ## Verification

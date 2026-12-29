@@ -90,7 +90,7 @@ test('variants without an ARS price are dropped, and so are products left withou
 });
 
 test('hidden terms are matched in the title regardless of case', () => {
-  const titles = ['OSTARINE 10mg', 'Mk-677 x90', 'Pack SARMs', 'Rad140', 'Creatina'];
+  const titles = ['OSTARINE 10mg', 'Mk-677 x90', 'Pack SARMs', 'Rad140', 'Llavero SUPLEFITCBA', 'Creatina'];
   const page = mapSearchPayload(payload(titles.map((title, id) => product({ id, title }))), 23);
   assert.deepEqual(page.products.map((item) => item.title), ['Creatina']);
   assert.equal(page.total, 1);
