@@ -88,8 +88,8 @@ describe('POST /api/orders', () => {
     const cases: [string, number, RegExp, string?][] = [
       ['store_closed', 409, /Cerrado hasta el lunes/],
       ['rate_limited', 429, /Esperá unos minutos/],
-      ['item_unavailable', 409, /^Chocolate \(1\/4 kg\) ya no está/, 'h|choco|q'],
-      ['insufficient_stock', 409, /stock suficiente de Chocolate \(1\/4 kg\)/, 'choco|q'],
+      ['item_unavailable', 409, /^Capuchino \(1\/4 kg\) ya no está/, 'h|choco|q'],
+      ['insufficient_stock', 409, /stock suficiente de Capuchino \(1\/4 kg\)/, 'choco|q'],
       ['invalid_phone', 422, /WhatsApp/],
     ];
     for (const [code, status, message, details] of cases) {

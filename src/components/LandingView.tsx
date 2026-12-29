@@ -216,8 +216,8 @@ export function LandingView({
                 }}
               >
                 <img
-                  src="/imagenes/personaje-chocolate.png"
-                  alt="Personaje de Chocolate sacando músculo"
+                  src="/imagenes/personaje-capuchino.png"
+                  alt="Personaje de Capuchino sacando músculo"
                   style={{
                     width: '41%',
                     height: 'auto',
@@ -247,8 +247,8 @@ export function LandingView({
                   }}
                 />
                 <img
-                  src="/imagenes/pote-chocolate-cuarto.png"
-                  alt="Pote de telgopor con helado de Chocolate"
+                  src="/imagenes/pote-capuchino-cuarto.png"
+                  alt="Pote de telgopor con helado de Capuchino"
                   style={{
                     position: 'absolute',
                     left: '15%',
@@ -678,8 +678,8 @@ export function LandingView({
 
             <span style={{ position: 'relative', flex: 'none', width: 168, height: 128 }}>
               <img
-                src="/imagenes/pote-chocolate-cuarto.png"
-                alt="Pote de Chocolate"
+                src="/imagenes/pote-capuchino-cuarto.png"
+                alt="Pote de Capuchino"
                 style={{ position: 'absolute', left: 0, bottom: 8, width: 96, height: 'auto' }}
               />
               <img
@@ -769,13 +769,13 @@ export function LandingView({
                     {deg.sizeLabel}
                   </h3>
                   <p style={{ margin: 0, color: '#27435F' }}>
-                    Uno de Chocolate y uno de Cookies &amp; Cream. {deg.savingsLabel}
+                    Uno de Capuchino y uno de Cookies &amp; Cream. {deg.savingsLabel}
                   </p>
                 </div>
                 <span style={{ position: 'relative', flex: 'none', width: 168, height: 128 }}>
                   <img
-                    src="/imagenes/pote-chocolate-cuarto.png"
-                    alt="Pote de Chocolate"
+                    src="/imagenes/pote-capuchino-cuarto.png"
+                    alt="Pote de Capuchino"
                     style={{ position: 'absolute', left: 0, bottom: 8, width: 96, height: 'auto' }}
                   />
                   <img
@@ -867,8 +867,8 @@ export function LandingView({
                 </div>
                 <span style={{ position: 'relative', flex: 'none', width: 168, height: 128 }}>
                   <img
-                    src="/imagenes/pote-chocolate-medio.png"
-                    alt="Pote de Chocolate"
+                    src="/imagenes/pote-capuchino-medio.png"
+                    alt="Pote de Capuchino"
                     style={{ position: 'absolute', left: 0, bottom: 8, width: 96, height: 'auto' }}
                   />
                   <img

@@ -84,7 +84,7 @@ describe('PROTENICE catalog pricing & order engine', () => {
 
     const degLine = parsearClaveCarrito(CATALOG, 'c|deg|1', 'r');
     assert.equal(degLine.unitPrice, 16800);
-    assert.equal(degLine.det, '1 Chocolate y 1 Cookies & Cream, 1/4 kg');
+    assert.equal(degLine.det, '1 Capuchino y 1 Cookies & Cream, 1/4 kg');
 
     const semAllCookies = parsearClaveCarrito(CATALOG, 'c|sem|0', 'r');
     assert.equal(semAllCookies.unitPrice, 27200);
@@ -92,7 +92,7 @@ describe('PROTENICE catalog pricing & order engine', () => {
 
     const clubSplit = parsearClaveCarrito(CATALOG, 'c|club|5', 'd');
     assert.equal(clubSplit.unitPrice, 67400);
-    assert.equal(clubSplit.det, '5 Chocolate y 3 Cookies & Cream, 1/4 kg');
+    assert.equal(clubSplit.det, '5 Capuchino y 3 Cookies & Cream, 1/4 kg');
 
     const comboCart = {
       'c|deg|1': 1,
@@ -212,7 +212,7 @@ describe('PROTENICE catalog pricing & order engine', () => {
     assert.ok(decodedText.includes('WhatsApp: 351 555-1234'));
     assert.ok(decodedText.includes('Av. Hipólito Yrigoyen 123'));
     assert.ok(decodedText.includes('1 x Cookies & Cream (1/2 kg): $19.440'));
-    assert.ok(decodedText.includes('1 x Pack Semana Fit (1 Chocolate y 1 Cookies & Cream, 1/2 kg): $27.200'));
+    assert.ok(decodedText.includes('1 x Pack Semana Fit (1 Capuchino y 1 Cookies & Cream, 1/2 kg): $27.200'));
     assert.ok(decodedText.includes('Nota: Timbre 4B'));
     assert.ok(decodedText.includes(`Total: ${summary.totalFormateado}`));
     assert.ok(decodedText.includes('El envío de los combos se coordina por mensaje.'));

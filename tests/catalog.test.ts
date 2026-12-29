@@ -42,9 +42,9 @@ describe('catalog from Supabase', () => {
     assert.equal(describirClave(catalog, 'c|sem|0', 'r').motivo, null);
     const checked = revisarCarrito(catalog, { 'h|choco|q': 1, 'h|cookies|m': 2, 'nada': 1 });
     assert.deepEqual(checked.cart, { 'h|cookies|m': 2 });
-    assert.deepEqual(checked.quitados, ['Chocolate (1/4 kg)']);
+    assert.deepEqual(checked.quitados, ['Capuchino (1/4 kg)']);
     const offers = JSON.stringify(buildJsonLd(catalog));
-    assert.ok(!offers.includes('Protenice Club') && !offers.includes('Chocolate 1/4 kg'));
+    assert.ok(!offers.includes('Protenice Club') && !offers.includes('Capuchino 1/4 kg'));
   });
 
   it('rejects unusable data so the page falls back instead of showing wrong prices', async () => {

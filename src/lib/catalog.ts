@@ -89,7 +89,9 @@ export function mergeCatalog(rows: CatalogRows): Catalog {
         ...local,
         sizeId,
         sizeLabel,
-        ...(local.fixedDetail ? { fixedDetail: `1 Chocolate y 1 Cookies & Cream, ${sizeLabel}` } : {}),
+        ...(local.fixedDetail
+          ? { fixedDetail: `1 ${flavors.choco.name} y 1 ${flavors.cookies.name}, ${sizeLabel}` }
+          : {}),
         ...(row
           ? {
               name: text(row.name, local.name),
