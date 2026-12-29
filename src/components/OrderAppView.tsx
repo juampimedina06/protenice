@@ -592,7 +592,7 @@ export function OrderAppView({
               ? flavor.characterImage
               : catalog.flavors.cookies.pots[comboPotSize];
             const alt1 = `Pote de telgopor con helado de ${
-              isHelado && flavor ? flavor.name : 'Chocolate'
+              isHelado && flavor ? flavor.name : catalog.flavors.choco.name
             }`;
             const alt2 =
               isHelado && flavor
@@ -743,12 +743,12 @@ export function OrderAppView({
                       {(
                         [
                           {
-                            label: 'Chocolate',
+                            label: catalog.flavors.choco.name,
                             count: detail.ch,
                             deltaOnPlus: 1,
                           },
                           {
-                            label: 'Cookies & Cream',
+                            label: catalog.flavors.cookies.name,
                             count: combo.potCount - detail.ch,
                             deltaOnPlus: -1,
                           },

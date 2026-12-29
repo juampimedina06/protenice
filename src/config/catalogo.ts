@@ -167,14 +167,14 @@ export const SIZE_PRICES: Record<SizeId, SizePriceConfig> = {
 export const FLAVORS: readonly FlavorConfig[] = [
   {
     id: 'choco',
-    name: 'Chocolate',
-    shortName: 'CHOCO',
-    description: 'Cacao amargo intenso y textura cremosa.',
-    characterImage: '/imagenes/personaje-chocolate.png',
-    characterAlt: 'Personaje de Chocolate sacando músculo',
+    name: 'Capuchino',
+    shortName: 'CAPU',
+    description: 'Café espresso intenso con crema suave y espuma.',
+    characterImage: '/imagenes/personaje-capuchino.png',
+    characterAlt: 'Personaje de Capuchino sacando músculo',
     pots: {
-      q: '/imagenes/pote-chocolate-cuarto.png',
-      m: '/imagenes/pote-chocolate-medio.png',
+      q: '/imagenes/pote-capuchino-cuarto.png',
+      m: '/imagenes/pote-capuchino-medio.png',
     },
     available: true,
   },
@@ -254,7 +254,7 @@ const COMBO_BASE: Record<ComboId, Omit<ComboConfig, 'savingsLabel' | 'available'
     potCount: 2,
     allowMix: false,
     storeDescription: '2 potes de 1/4 kg, uno de cada sabor.',
-    fixedDetail: '1 Chocolate y 1 Cookies & Cream, 1/4 kg',
+    fixedDetail: '1 Capuchino y 1 Cookies & Cream, 1/4 kg',
   },
   sem: {
     id: 'sem',
@@ -427,12 +427,14 @@ export function describirClave(catalog: Catalog, key: string, modo: DeliveryMode
       throw new CatalogValidationError('La cantidad de potes del combo no coincide.');
     }
     if (!combo.allowMix && ch !== combo.potCount / 2) {
-      throw new CatalogValidationError(`El ${combo.name} lleva 1 Chocolate y 1 Cookies & Cream.`);
+      throw new CatalogValidationError(
+        `El ${combo.name} lleva 1 ${catalog.flavors.choco.name} y 1 ${catalog.flavors.cookies.name}.`
+      );
     }
 
     const co = combo.potCount - ch;
     const det = combo.allowMix
-      ? `${[ch ? `${ch} Chocolate` : '', co ? `${co} Cookies & Cream` : ''].filter(Boolean).join(' y ')}, ${combo.sizeLabel}`
+      ? `${[ch ? `${ch} ${catalog.flavors.choco.name}` : '', co ? `${co} ${catalog.flavors.cookies.name}` : ''].filter(Boolean).join(' y ')}, ${combo.sizeLabel}`
       : (combo.fixedDetail ?? '');
     const pote = catalog.flavors[ch > 0 ? 'choco' : 'cookies'].pots[combo.sizeId];
 
